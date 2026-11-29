@@ -1,408 +1,451 @@
 # IaCSentinel — Shared Interfaces Specification
 
 **Version:** 1.0  
-**Status:** Shared foundation  
-**Purpose:** Define the common interfaces, data contracts, responsibilities, and integration rules for all three team members.
+**Status:** Shared Foundation Frozen Baseline  
+**Purpose:** Define the module responsibilities, public function signatures, data exchange contracts, and integration rules for all three team members to work independently without interface conflicts.
 
 ---
 
-## 1. General rules
+## 1. Purpose of the Shared Foundation
 
-1. All members must use the shared models and enums from `src/iacsentinel/contracts/`.
-2. No member should independently redefine a shared model.
-3. All function signatures must remain compatible with this document.
-4. Functions must return structured data rather than unstructured dictionaries wherever a shared Pydantic model exists.
-5. Missing information must be explicitly represented. Never invent infrastructure context.
-6. An LLM response must be validated before being used by another module.
-7. No infrastructure state-changing commands such as `terraform apply` or `terraform destroy` are permitted.
-8. Every pipeline execution must produce traceable evidence, including executions that stop early.
-9. All modules must use the shared exception hierarchy.
-10. Changes to shared interfaces require coordination between all three members.
+IaCSentinel is an intent-aware, governed multi-agent DevSecOps system for Terraform security remediation. The system comprises three logical AI agent roles and one deterministic orchestrator:
+1. **Security Analyst (Member A):** Evaluates security findings, extracts context, checks applicability against intent contracts, and abstains when context is missing.
+2. **Remediation Engineer (Member B):** Generates minimal, scoped unified-diff patches respecting operational constraints and resource preservation.
+3. **Security Reviewer (Member C):** Independently critiques proposed patches against evidence and intent before mechanical verification.
+4. **Deterministic Orchestrator (Member C):** Controls pipeline transitions, enforces patch gates, runs isolated verification, manages hash-chained audit logs, and produces final reports.
 
-## 2. Shared package structure
+The shared foundation provides centralized Pydantic data models, enumerations, exception hierarchies, interface signatures, test fixtures, and validation contracts so that each member can implement their vertical slice without blocking others or changing shared interfaces.
+
+---
+
+## 2. Public Contract Package Structure
+
+The public contracts package is located at `src/iacsentinel/contracts/`. All members must import shared objects from this package.
+
+```text
+src/iacsentinel/contracts/
+├── __init__.py      # Public exports for all models, enums, and exceptions
+├── enums.py         # Authoritative enumerations (PipelineStatus, CheckResult, etc.)
+├── models.py        # Authoritative Pydantic models (Finding, IntentContract, etc.)
+└── exceptions.py    # Authoritative exception hierarchy (IaCSentinelError, etc.)
+```
+
+### Import Conventions
+
+Always import directly from `iacsentinel.contracts`:
+
+```python
+from iacsentinel.contracts import (
+    Finding,
+    RuleRecipe,
+    IntentContract,
+    ResourceContext,
+    PipelineConfig,
+    SecurityAssessment,
+    PatchProposal,
+    ReviewDecision,
+    GateResult,
+    VerificationReport,
+    EvidenceRecord,
+    AuditEvent,
+    Abstention,
+    PipelineStatus,
+    CheckResult,
+    Applicability,
+    ReviewVerdict,
+    AuditEventType,
+    IaCSentinelError,
+    ScannerError,
+    ContractValidationError,
+    UnsupportedRuleError,
+    ModelCallError,
+    PatchValidationError,
+    VerificationError,
+    AuditIntegrityError,
+)
+```
+
+Never duplicate model or enum definitions inside member-specific modules.
+
+---
+
+## 3. Architecture and Module Ownership
+
+The repository structure preserves strict member ownership boundaries:
 
 ```text
 src/iacsentinel/
-├── contracts/
-│   ├── __init__.py
-│   ├── enums.py
-│   ├── models.py
-│   └── exceptions.py
-├── scanner/
-├── analyst/
-├── remediator/
-├── gate/
-├── verifier/
-├── llm/
-├── reviewer/
-├── pipeline/
-├── audit/
-└── reporting/
+├── contracts/        # Shared foundation (frozen)
+├── ingestion/        # Member A: repository intake & contract loading
+├── scanners/         # Member A: Checkov and Trivy integrations
+├── normalization/    # Member A: finding normalization and deduplication
+├── policy/           # Member A: intent contract policy rules & checks
+├── redaction/        # Member A: sensitive-data redaction
+├── agents/
+│   ├── analyst/      # Member A: Security Analyst agent
+│   ├── remediator/   # Member B: Remediation Engineer agent
+│   └── reviewer/     # Member C: Security Reviewer agent
+├── patching/         # Member B: unified-diff validation & deterministic gate
+├── verification/     # Member B: isolated sandbox verification & rescan
+├── llm/              # Member C: local LLM provider adapter
+├── orchestration/    # Member C: LangGraph deterministic pipeline
+├── audit/            # Member C: hash-chained JSONL audit logging & verifier
+├── reporting/        # Member C: Markdown evidence report generation
+└── cli/              # Shared / Member C: CLI entry point
 ```
 
-The `contracts/` package is the source of truth for shared data structures.
+### Member Ownership Matrix
 
-## 3. Shared models
+| Member | Primary Ownership Directories | Responsibilities | Rule Recipe Ownership |
+|---|---|---|---|
+| **Member A** (Security Analyst) | `ingestion/`, `scanners/`, `normalization/`, `policy/`, `redaction/`, `agents/analyst/`, `contracts/examples/` | Terraform intake, scanner execution, finding normalization/deduplication, contract loading, sensitive-data redaction, analyst agent, applicability decisions, missing context abstention | R-01, R-02, R-03, R-10 (S3 public access, S3 encryption, S3 versioning, KMS rotation) |
+| **Member B** (Remediation Engineer) | `agents/remediator/`, `patching/`, `verification/` | Remediation proposal generation, unified diff validation, patch scope and allow-list enforcement, resource preservation, deletion rejection, disposable workspace verification, terraform fmt/validate, scanner rescan, feedback sanitization | R-04, R-05, R-08 (SSH/RDP exposure, RDS public accessibility, EC2 IMDSv2) |
+| **Member C** (Security Reviewer & Orchestration) | `agents/reviewer/`, `orchestration/`, `audit/`, `reporting/`, `llm/`, `github/` (future), `tests/adversarial/`, `benchmark/` | Local LLM adapter, reviewer agent, pipeline orchestration, bounded retries (max 2), hash-chained audit logging and verification, evidence records, Markdown reporting, adversarial testing, benchmarks | R-06, R-07, R-09 (RDS encryption, EBS encryption, IAM wildcard permissions) |
 
-The following models are shared across the project:
+---
 
-| Model | Responsibility |
-|---|---|
-| Finding | Normalized scanner finding |
-| RuleRecipe | Versioned security-rule remediation guidance |
-| IntentContract | Developer-defined security and operational requirements |
-| ResourceContext | Infrastructure resource context |
-| PipelineConfig | Pipeline execution configuration |
-| SecurityAssessment | Analyst's structured security assessment |
-| PatchProposal | Proposed infrastructure modification |
-| GateResult | Deterministic safety-gate result |
-| ReviewDecision | Independent reviewer decision |
-| VerificationReport | Verification results |
-| Abstention | Structured explanation for stopping automation |
-| EvidenceRecord | Traceable pipeline execution evidence |
-| AuditEvent | Individual audit-chain event |
+## 4. Shared Models and Fields
 
-All model definitions must remain centralized in `contracts/models.py`.
+All models are defined in `src/iacsentinel/contracts/models.py`.
 
-## 4. Shared enums
+### 4.1 Data Models Overview
 
-| Enum | Purpose |
-|---|---|
-| PipelineStatus | Overall execution status |
-| CheckResult | Individual check result |
-| Applicability | Finding applicability |
-| ReviewVerdict | Reviewer decision |
-| AuditEventType | Audit event classification |
+| Model | Purpose | Key Fields |
+|---|---|---|
+| `Finding` | Normalized scanner finding with provenance | `finding_id`, `tool`, `rule_id`, `severity`, `file`, `line_range`, `resource_address`, `title`, `evidence`, `scanner_version` |
+| `RuleRecipe` | 17-field versioned remediation recipe | `recipe_version`, `rule_key`, `scanner_ids`, `tested_versions`, `resource_types`, `vulnerable_fixture`, `safe_fixture`, `rationale`, `severity_source`, `applicability_conditions`, `known_false_positives`, `remediation_pattern`, `intent_constraints`, `resource_preservation_assertions`, `regression_tests`, `official_documentation_references`, `known_limitations` |
+| `IntentContract` | Developer-defined security and operational constraints | `contract_version`, `project`, `security_requirements`, `operational_constraints`, `change_constraints`, `automation` |
+| `ResourceContext` | Extracted resource snippet and AST metadata | `resource_address`, `resource_type`, `file_path`, `code_snippet`, `attributes`, `related_resources` |
+| `PipelineConfig` | Execution configuration and limits | `model_id`, `scanner_tools`, `timeout_seconds` (default 120), `max_revision_attempts` (default 2), `verification_enabled`, `report_format` |
+| `SecurityAssessment` | Analyst agent structured output | `finding_id`, `applicability`, `evidence_refs`, `impact`, `assumptions`, `required_constraints`, `missing_information`, `recommendation` |
+| `PatchProposal` | Remediation engineer structured output | `proposal_id`, `finding_id`, `target_path`, `target_resource`, `unified_diff`, `rationale`, `assumptions`, `touched_resources`, `expected_effect` (optional) |
+| `GateResult` | Deterministic safety gate evaluation | `proposal_id`, `status`, `checks` (dict of CheckResult), `reasons`, `missing_information` |
+| `ReviewDecision` | Reviewer agent structured critique | `proposal_id`, `verdict`, `issues`, `evidence_refs`, `required_revision`, `missing_information`, `reviewer_confidence` (optional) |
+| `VerificationReport` | Deterministic post-patch verification | `execution_id`, `checks` (list of CheckResult), `before_findings`, `after_findings`, `invariants`, `status`, `limitations` |
+| `Abstention` | Structured record when automation must safely stop | `reason`, `missing_information`, `evidence_refs` |
+| `EvidenceRecord` | Audit-grade traceability for one finding | `execution_id`, `finding_id`, `contract_hash`, `model_id`, `prompt_template_ids`, `proposal_hash` (optional), `review` (optional), `verification` (optional), `final_status`, `abstentions` |
+| `AuditEvent` | Single entry in SHA-256 hash-chain | `event_id`, `timestamp`, `actor`, `event_type`, `execution_id`, `payload_hash`, `previous_hash`, `event_hash` |
 
-Use enum values rather than arbitrary strings when passing these statuses between modules.
+---
 
-## 5. Member A — Scanner and analysis
+## 5. Shared Enumerations
 
-**Owned modules:** `scanner/`, `analyst/`
+Defined in `src/iacsentinel/contracts/enums.py`:
 
-### 5.1 Scanner
+### `PipelineStatus`
+Overall pipeline outcome state:
+- `CHECKS_PASSED`: All required checks passed successfully; patch is eligible for human review.
+- `NEEDS_CONTEXT`: Required intent, variable, or environment information is missing; system safely abstains.
+- `UNSAFE_TO_AUTOMATE`: No safe patch can be justified under constraints; stops automation.
+- `REVISION_REQUIRED`: Actionable defect identified; retry budget permitting.
+- `REJECTED`: Patch violates hard constraints, exceeds scope, or failed after retry budget.
+- `NOT_RUN`: Stage or check was not executed.
+- `SCAN_ONLY`: Scan completed without attempting remediation.
 
-```python
-scan(path: str) -> list[Finding]
+### `CheckResult`
+Outcome for an individual verification check:
+- `PASS`: Check was executed and succeeded.
+- `FAIL`: Check was executed and failed.
+- `NOT_RUN`: Check could not be executed (e.g. missing dependencies, offline sandbox). Never equate to `PASS`.
+
+### `Applicability`
+Analyst's evaluation of a finding against code and intent:
+- `APPLICABLE`: Finding is confirmed and applicable.
+- `NOT_APPLICABLE`: Finding does not apply under declared context.
+- `NEEDS_CONTEXT`: Context is insufficient to determine applicability.
+- `UNSUPPORTED`: Rule or resource type is not supported.
+
+### `ReviewVerdict`
+Reviewer's advisory assessment of a proposed patch:
+- `APPROVED`: Patch appears safe and conforms to intent.
+- `REJECTED`: Patch is dangerous, regressive, or violates constraints.
+- `REVISION_REQUIRED`: Patch has actionable defects that may be corrected within retry budget.
+- `NEEDS_CONTEXT`: Reviewer cannot evaluate patch without additional operational context.
+
+### `AuditEventType`
+Types of events recorded in the append-only audit trail:
+`PIPELINE_STARTED`, `SCAN_COMPLETED`, `CONTRACT_LOADED`, `ANALYSIS_COMPLETED`, `REMEDIATION_PROPOSED`, `GATE_COMPLETED`, `REVIEW_COMPLETED`, `VERIFICATION_COMPLETED`, `ABSTENTION_RECORDED`, `PIPELINE_COMPLETED`, `PIPELINE_FAILED`.
+
+---
+
+## 6. Shared Exception Hierarchy
+
+Defined in `src/iacsentinel/contracts/exceptions.py`. All project exceptions inherit from `IaCSentinelError`:
+
+```text
+IaCSentinelError (base)
+├── ScannerError               # Scanner execution failure
+├── ContractValidationError    # Invalid Intent Contract YAML or data
+├── UnsupportedRuleError       # Unregistered or unsupported rule key
+├── ModelCallError             # LLM provider error, timeout, or schema failure
+├── PatchValidationError       # Invalid unified diff or gate violation
+├── VerificationError          # Failure during isolated sandbox verification
+└── AuditIntegrityError        # Hash-chain mismatch or tamper detection
 ```
 
-Responsibilities:
-- Execute configured infrastructure security scanners.
-- Normalize scanner output into `Finding`.
-- Preserve file, line, rule, resource, severity, and evidence information.
-- Identify scanner failures and unsupported results.
-- Avoid modifying infrastructure files.
+---
 
-### 5.2 Intent contract loader
+## 7. Exact Public Function Signatures
 
-```python
-load_contract(path: str) -> IntentContract
-```
+These exact signatures represent the contract between members. All functions are synchronous in the baseline.
 
-Responsibilities:
-- Load the developer's intent contract.
-- Validate its structure and required fields.
-- Reject malformed contracts.
-- Preserve unknown and unspecified requirements as unknown.
-
-### 5.3 Recipe loader
+### 7.1 Member A — Scanning and Analysis
 
 ```python
-get_recipe(rule_key: str) -> RuleRecipe
-```
+# Location: scanners/
+def scan(path: str) -> list[Finding]:
+    """Execute configured scanners (Checkov, Trivy) on path and return normalized findings."""
+    ...
 
-Responsibilities:
-- Retrieve the appropriate versioned remediation recipe.
-- Validate the recipe before returning it.
-- Reject unsupported or missing rules.
+# Location: ingestion/contracts.py
+def load_contract(path: str) -> IntentContract:
+    """Load and validate the developer's intent contract YAML. Raises ContractValidationError on error."""
+    ...
 
-### 5.4 Redaction
+# Location: ingestion/recipes.py
+def get_recipe(rule_key: str) -> RuleRecipe:
+    """Retrieve the versioned remediation recipe for rule_key. Raises UnsupportedRuleError if unsupported."""
+    ...
 
-```python
-redact(text: str) -> str
-```
+# Location: redaction/
+def redact(text: str) -> str:
+    """Redact sensitive values, secrets, and canaries from text before sending to LLM."""
+    ...
 
-Responsibilities:
-- Remove or mask sensitive information.
-- Prevent secrets and sensitive canaries from entering model payloads.
-- Preserve useful technical context where possible.
-
-### 5.5 Analyst
-
-```python
-run_analyst(
+# Location: agents/analyst/
+def run_analyst(
     finding: Finding,
     resource_ctx: ResourceContext,
     recipe: RuleRecipe,
     contract: IntentContract,
-) -> SecurityAssessment | Abstention
+) -> SecurityAssessment | Abstention:
+    """Analyze finding applicability and required constraints. Returns Abstention if context is missing."""
+    ...
 ```
 
-Responsibilities:
-- Determine whether a finding is applicable.
-- Analyze evidence and infrastructure context.
-- Identify assumptions and missing information.
-- Produce a recommendation.
-- Abstain when evidence is insufficient.
-
-### Member A deliverables
-
-- Scanner implementation.
-- Finding normalization.
-- Intent contract loader.
-- Rule recipe loader.
-- Redaction implementation.
-- Analyst implementation.
-- Unit tests for owned modules.
-
----
-
-## 6. Member B — Remediation and safety
-
-**Owned modules:** `remediator/`, `gate/`, `verifier/`
-
-### 6.1 Remediator
+### 7.2 Member B — Remediation and Verification
 
 ```python
-run_remediator(
+# Location: agents/remediator/
+def run_remediator(
     assessment: SecurityAssessment,
     snippet: str,
     recipe: RuleRecipe,
     contract: IntentContract,
     feedback: str | None = None,
-) -> PatchProposal | Abstention
-```
+) -> PatchProposal | Abstention:
+    """Generate a minimal unified-diff patch proposal. Returns Abstention if no safe patch is possible."""
+    ...
 
-Responsibilities:
-- Generate a proposed patch based on the assessment and recipe.
-- Respect the developer's intent contract.
-- Preserve existing resources and unrelated configuration.
-- Return a structured proposal or abstention.
-- Never apply changes directly to infrastructure.
-
-### 6.2 Safety gate
-
-```python
-gate(
+# Location: patching/gate.py
+def gate(
     proposal: PatchProposal,
     repo_path: str,
     contract: IntentContract,
-) -> GateResult
-```
+) -> GateResult:
+    """Enforce path allow-lists, diff limits, resource preservation, and deletion rejection deterministically."""
+    ...
 
-Responsibilities:
-- Validate proposed changes deterministically.
-- Check forbidden changes and required constraints.
-- Check resource preservation.
-- Reject unsafe modifications.
-- Return named checks and their results.
-
-The gate must not rely solely on LLM judgment.
-
-### 6.3 Verifier
-
-```python
-verify(
+# Location: verification/
+def verify(
     proposal: PatchProposal,
     repo_path: str,
     contract: IntentContract,
     before_findings: list[Finding],
-) -> VerificationReport
+) -> VerificationReport:
+    """Apply patch to disposable copy, run HCL parsing, fmt, validate, assertions, and rescan."""
+    ...
+
+# Location: verification/
+def sanitize_feedback(
+    report_or_gate: VerificationReport | GateResult,
+) -> str:
+    """Sanitize error messages from gate or verification to feed back to Remediator for bounded retry."""
+    ...
 ```
 
-Responsibilities:
-- Verify the proposed patch using safe, non-state-changing checks.
-- Compare findings before and after the proposed change.
-- Verify resource-preservation invariants.
-- Record verification limitations.
-- Never claim success when a check was not executed.
-
-### 6.4 Feedback sanitizer
+### 7.3 Member C — Review, Orchestration, Audit, and Reporting
 
 ```python
-sanitize_feedback(report_or_gate: VerificationReport | GateResult) -> str
-```
-
-Responsibilities:
-- Convert gate and verification feedback into safe, concise revision guidance.
-- Remove sensitive information.
-- Preserve the technical information needed for a revision.
-
-### Member B deliverables
-
-- Remediator.
-- Deterministic safety gate.
-- Verifier.
-- Feedback sanitizer.
-- Unit tests for owned modules.
-
----
-
-## 7. Member C — LLM, review and orchestration
-
-**Owned modules:** `llm/`, `reviewer/`, `pipeline/`, `audit/`, `reporting/`
-
-### 7.1 LLM adapter
-
-```python
-llm_call(
+# Location: llm/
+def llm_call(
     role: str,
     system: str,
     payload: dict,
     schema: type[BaseModel],
-) -> dict
-```
+) -> dict:
+    """Invoke local Ollama model with structured JSON Schema output and schema validation."""
+    ...
 
-Responsibilities:
-- Communicate with the configured model.
-- Use structured prompts and outputs.
-- Validate model responses against the supplied Pydantic schema.
-- Reject malformed output.
-- Record model and prompt-template identifiers.
-- Avoid exposing secrets or sensitive canaries.
-
-The returned dictionary must be derived from a successfully validated model instance.
-
-### 7.2 Reviewer
-
-```python
-run_reviewer(
+# Location: agents/reviewer/
+def run_reviewer(
     original_code: str,
     finding: Finding,
     assessment: SecurityAssessment,
     contract: IntentContract,
     proposal: PatchProposal,
     recipe: RuleRecipe,
-) -> ReviewDecision
-```
+) -> ReviewDecision:
+    """Independently critique proposed patch against original code, finding, and intent."""
+    ...
 
-Responsibilities:
-- Independently evaluate the proposed patch.
-- Check correctness and alignment with the intent contract.
-- Identify regressions and unsafe assumptions.
-- Return an explicit review verdict.
-- Abstain or request context when necessary.
-
-### 7.3 Pipeline
-
-```python
-run_pipeline(
+# Location: orchestration/
+def run_pipeline(
     path: str,
     config: PipelineConfig,
-) -> list[EvidenceRecord]
+) -> list[EvidenceRecord]:
+    """Execute end-to-end multi-agent workflow over all findings, returning one EvidenceRecord per finding."""
+    ...
+
+# Location: audit/
+def log(event: AuditEvent) -> None:
+    """Append a structured, hash-chained audit event to the audit log."""
+    ...
+
+def verify(file: str) -> bool:
+    """Verify SHA-256 hash-chain integrity of the given audit log file. Returns False on tampering."""
+    ...
+
+# Location: reporting/
+def report(evidence: list[EvidenceRecord]) -> str:
+    """Format evidence records into a human-readable Markdown report."""
+    ...
 ```
-
-Responsibilities:
-- Coordinate the full execution workflow.
-- Invoke the scanner, analyst, remediator, gate, reviewer, and verifier.
-- Handle failures and abstentions.
-- Preserve evidence for every processed finding.
-- Record final statuses.
-- Prevent unsafe proposals from progressing.
-
-**Decision:** The pipeline returns a list because a repository scan can discover multiple findings. Each finding receives its own `EvidenceRecord`.
-
-### 7.4 Audit
-
-```python
-audit.log(event: AuditEvent) -> None
-
-audit.verify(file: str) -> bool
-```
-
-Responsibilities:
-- Record pipeline events.
-- Maintain a hash-linked event sequence.
-- Detect modifications and reordering.
-- Verify audit-chain integrity.
-
-A valid hash chain detects certain forms of tampering; it does not by itself guarantee immutable storage.
-
-### 7.5 Reporting
-
-```python
-report(evidence: list[EvidenceRecord]) -> str
-```
-
-Responsibilities:
-- Generate a readable Markdown report.
-- Present findings and final statuses.
-- Include review and verification results when available.
-- Explain abstentions and missing information.
-- Clearly distinguish passed checks from checks not executed.
-
-### Member C deliverables
-
-- LLM adapter.
-- Reviewer.
-- Pipeline orchestration.
-- Audit logger and verifier.
-- Markdown reporting.
-- Unit and integration tests.
 
 ---
 
-## 8. Pipeline execution order
+## 8. Data Handoff and Pipeline Flow
 
-The intended workflow is:
-
-1. Load the intent contract.
-2. Scan the repository.
-3. Normalize findings.
-4. Extract resource context.
-5. Load the corresponding rule recipe.
-6. Analyze each finding.
-7. Generate a patch proposal.
-8. Run the deterministic safety gate.
-9. Run independent review.
-10. Verify the proposal.
-11. Record evidence and audit events.
-12. Generate the final report.
-
-The pipeline must stop or abstain when required information is missing or a safety check fails.
-
-Not every finding reaches every stage. Early termination must still produce traceable evidence.
-
-## 9. Error handling
-
-All modules must use the shared exceptions:
-
-| Exception | Meaning |
-|---|---|
-| IaCSentinelError | Base project exception |
-| ScannerError | Scanner execution failure |
-| ContractValidationError | Invalid intent contract |
-| UnsupportedRuleError | Unsupported security rule |
-| ModelCallError | LLM call or output failure |
-| PatchValidationError | Invalid or unsafe patch |
-| VerificationError | Verification failure |
-| AuditIntegrityError | Audit integrity failure |
-
-Do not silently convert failures into successful results.
-
-## 10. Integration rules
-
-- Member A owns the scanner and analysis interfaces.
-- Member B owns remediation, gate, and verification interfaces.
-- Member C owns orchestration, review, LLM, audit, and reporting interfaces.
-- Members may collaborate on integration but must not independently redefine shared models.
-- Cross-module calls must use the signatures defined in this document.
-- Each member must provide tests for their modules.
-- Integration tests must verify the complete workflow.
-- Shared-interface changes must be reflected in both the Python implementation and this document.
-
-## 11. Completion criteria
-
-The shared foundation is considered complete when:
-
-- All shared models and enums are implemented.
-- Shared exceptions are implemented.
-- All contract tests pass.
-- All interfaces in this document match the actual implementation.
-- Dependencies are declared.
-- All three members have access to the same Git commit.
-- No conflicting model or function definitions exist.
+```text
+               +----------------------------------+
+               |  load_contract() -> IntentContract|
+               +-----------------+----------------+
+                                 |
+                                 v
+               +-----------------+----------------+
+               |      scan() -> list[Finding]     |
+               +-----------------+----------------+
+                                 |
+                      (For each finding)
+                                 |
+                                 v
+               +-----------------+----------------+
+               | run_analyst()                    |
+               +-----------------+----------------+
+                        /                 \
+            (Abstention)                   (SecurityAssessment)
+                      |                             |
+                      v                             v
+               +---------------+           +--------+---------+
+               | Stop / Record |           | run_remediator() |
+               | EvidenceRecord|           +--------+---------+
+               +---------------+                   /          \
+                                       (Abstention)            (PatchProposal)
+                                             |                        |
+                                             v                        v
+                                      +---------------+       +-------+-------+
+                                      | Stop / Record |       | gate()        |
+                                      +---------------+       +-------+-------+
+                                                                 /         \
+                                                           (FAIL)           (PASS)
+                                                             |                 |
+                                                             v                 v
+                                                      +------+-----+    +------+-------+
+                                                      | Stop/Retry |    |run_reviewer()|
+                                                      +------------+    +------+-------+
+                                                                               |
+                                                                         (APPROVED)
+                                                                               |
+                                                                               v
+                                                                        +------+-------+
+                                                                        | verify()     |
+                                                                        +------+-------+
+                                                                               |
+                                                                        +------+-------+
+                                                                        |EvidenceRecord|
+                                                                        +--------------+
+```
 
 ---
 
-**This document is the reference for implementation and integration.**
+## 9. Abstention and Error Semantics
+
+1. **Unknown Information Stays Unknown:** Agents and deterministic checks must NEVER fabricate CIDRs, account configurations, KMS keys, or application requirements.
+2. **Missing Context Triggers Abstention:** When required operational intent or environment context is missing, the agent returns an `Abstention` containing `reason`, `missing_information`, and `evidence_refs`.
+3. **Pipeline Stops Safely:** The orchestrator records the `Abstention` into the `EvidenceRecord` and sets `final_status = PipelineStatus.NEEDS_CONTEXT` (or `UNSAFE_TO_AUTOMATE`).
+4. **No Silent Success:** A missing tool, failed check, or unexecuted validation must be recorded as `NOT_RUN` or `FAIL`, never as `PASS`.
+
+---
+
+## 10. Evidence Record Lifecycle
+
+Every finding processed by the pipeline produces exactly one `EvidenceRecord`:
+- **Execution ID:** Shared UUID linking all events and agent calls for that run.
+- **Finding ID:** The specific finding being addressed.
+- **Early Termination Support:** When the pipeline stops early (e.g. analyst abstention, gate rejection), the subsequent fields (`proposal_hash`, `review`, `verification`) remain `None`, and the `abstentions` list records the specific reason.
+- **Traceability:** Records `contract_hash`, `model_id`, `prompt_template_ids`, and `final_status`.
+
+---
+
+## 11. Example Intent Contract Location
+
+The canonical example Intent Contract is located at:
+`contracts/examples/example.intent.yaml`
+
+It defines:
+- `contract_version: "1.0"`
+- `project: "iacsentinel-demo"`
+- `security_requirements`: Per-resource-type requirements (e.g. `aws_s3_bucket` encryption and public access blocks).
+- `operational_constraints`: Identity preservation and downtime policies.
+- `change_constraints`: Forbidden operations (`delete_resource`, `modify_unrelated_resources`, `modify_provider_configuration`) and minimal patch rules.
+- `automation`: Mode (`propose_only`), revision limits, and strict prohibitions (`allow_terraform_apply: false`, `allow_terraform_destroy: false`, `require_human_approval: true`).
+
+---
+
+## 12. Shared Fixture Conventions and Locations
+
+Shared test fixtures are organized under `tests/fixtures/`:
+
+```text
+tests/fixtures/
+├── README.md               # Fixture documentation and rule catalog mapping
+├── terraform/              # Sample vulnerable and safe Terraform files
+│   ├── R-01/ (vulnerable.tf, safe.tf)
+│   ├── R-02/
+│   ├── ...
+│   └── R-10/
+├── findings/               # Normalized Finding JSON files for all 10 rules
+│   ├── R-01.json
+│   ├── ...
+│   └── R-10.json
+└── agent_outputs/          # Representative serialized outputs for each agent
+    ├── security_assessment.json
+    ├── patch_proposal.json
+    ├── review_decision.json
+    └── abstention.json
+```
+
+---
+
+## 13. Mandatory Security and Safety Invariants
+
+Every member implementation must adhere to these hard invariants:
+
+1. **Never Apply or Destroy:** Never execute `terraform apply`, `terraform destroy`, `terraform import`, or state-changing commands.
+2. **Disposable Verification:** Verification must run in an isolated temporary copy; the original repository must never be modified by verification.
+3. **Patch Scope:** Changes outside the authorized target resource, file deletions, or resource deletions must be deterministically rejected by the safety gate.
+4. **Secret Privacy:** Canaries and detected secrets must be redacted before any model invocation. Secrets must never appear in ordinary logs, diffs, or reports.
+5. **Least Privilege:** Agents have zero tool access to filesystem writes, network, GitHub, or shells.
+6. **Audit Tamper-Evidence:** All state transitions write SHA-256 hash chain and hash-chained JSONL records. Tampering must be detected by `audit.verify()`.
+7. **Human Approval Mandatory:** AI generates proposals; deterministic code validates; humans decide and merge.
+
+---
+
+## 14. Shared Foundation Freeze and Versioning Policy
+
+With the completion and testing of this baseline:
+1. **The Shared Foundation is Frozen:** The models in `contracts/models.py`, enums in `contracts/enums.py`, exceptions in `contracts/exceptions.py`, exports in `contracts/__init__.py`, and public interface signatures in this document are frozen.
+2. **Coordination Rule:** Any proposed change to shared models, enum values, public function signatures, or fixture schemas requires explicit coordination and agreement among all three members (Members A, B, and C).
+3. **Version Increment:** Any subsequent change must be accompanied by an update to this specification, a corresponding contract version increment, and regression tests.
+
+**End of Shared Interfaces Specification.**

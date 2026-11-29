@@ -1,0 +1,30 @@
+contract_version: "1.0"
+project: "iacsentinel-demo"
+
+security_requirements:
+  aws_s3_bucket:
+    encryption:
+      required: true
+      allowed_algorithms:
+        - AES256
+        - aws:kms
+    public_access:
+      allowed: false
+
+operational_constraints:
+  preserve_resource_identity: true
+  downtime_allowed: false
+
+change_constraints:
+  forbidden_operations:
+    - delete_resource
+    - modify_unrelated_resources
+    - modify_provider_configuration
+  require_minimal_patch: true
+
+automation:
+  mode: propose_only
+  max_revision_attempts: 2
+  allow_terraform_apply: false
+  allow_terraform_destroy: false
+  require_human_approval: true

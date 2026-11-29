@@ -1,0 +1,17 @@
+{
+  "finding_id": "F-R-01",
+  "applicability": "APPLICABLE",
+  "evidence_refs": [
+    "tests/fixtures/terraform/R-01/vulnerable.tf:1-3"
+  ],
+  "impact": "S3 bucket lacks public access block configuration, exposing objects to public access.",
+  "assumptions": [
+    "Bucket contains non-public application data"
+  ],
+  "required_constraints": [
+    "Preserve bucket identity",
+    "Block public access"
+  ],
+  "missing_information": [],
+  "recommendation": "Add aws_s3_bucket_public_access_block resource with all block flags enabled."
+}

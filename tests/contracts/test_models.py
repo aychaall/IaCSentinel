@@ -22,23 +22,8 @@ from src.iacsentinel.contracts import (
 )
 
 
-def make_finding():
-    return Finding(
-        finding_id="F-001",
-        tool="Checkov",
-        rule_id="CKV_AWS_18",
-        severity="HIGH",
-        file="main.tf",
-        line_range=(10, 15),
-        resource_address="aws_s3_bucket.example",
-        title="S3 bucket logging is disabled",
-        evidence="Logging is not configured",
-        scanner_version="3.2.0",
-    )
-
-
-def test_finding_creation():
-    finding = make_finding()
+def test_finding_creation(sample_finding):
+    finding = sample_finding
 
     assert finding.finding_id == "F-001"
     assert finding.severity == "HIGH"
@@ -147,11 +132,11 @@ def test_review_decision_creation():
     assert decision.verdict == ReviewVerdict.APPROVED
 
 
-def test_verification_report_creation():
+def test_verification_report_creation(sample_finding):
     report = VerificationReport(
         execution_id="E-001",
         checks=[CheckResult.PASS, CheckResult.PASS],
-        before_findings=[make_finding()],
+        before_findings=[sample_finding],
         after_findings=[],
         invariants=["Existing bucket preserved"],
         status=PipelineStatus.CHECKS_PASSED,

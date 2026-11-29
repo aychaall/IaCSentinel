@@ -1,0 +1,9 @@
+{
+  "reason": "Missing required network context for CIDR restriction",
+  "missing_information": [
+    "Approved ingress CIDR range from operational environment"
+  ],
+  "evidence_refs": [
+    "tests/fixtures/terraform/R-04/vulnerable.tf:6-11"
+  ]
+}

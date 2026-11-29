@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-07",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_3",
+  "severity": "HIGH",
+  "file": "tests/fixtures/terraform/R-07/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_ebs_volume.demo_volume",
+  "title": "Ensure EBS volume is encrypted",
+  "evidence": "encrypted argument is false",
+  "scanner_version": "3.4.11"
+}

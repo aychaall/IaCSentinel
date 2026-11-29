@@ -88,3 +88,40 @@ def test_review_decision_rejects_invalid_verdict():
             required_revision=[],
             missing_information=[],
         )
+
+
+def test_enums_json_serialization():
+    import json
+    from src.iacsentinel.contracts import GateResult, SecurityAssessment
+
+    # Test individual enum serialization
+    assert json.dumps(PipelineStatus.CHECKS_PASSED) == '"CHECKS_PASSED"'
+    assert json.dumps(CheckResult.PASS) == '"PASS"'
+    assert json.dumps(Applicability.APPLICABLE) == '"APPLICABLE"'
+    assert json.dumps(ReviewVerdict.APPROVED) == '"APPROVED"'
+    assert json.dumps(AuditEventType.PIPELINE_STARTED) == '"PIPELINE_STARTED"'
+
+    # Test nested enum serialization in models
+    gate = GateResult(
+        proposal_id="P-001",
+        status=PipelineStatus.CHECKS_PASSED,
+        checks={"policy": CheckResult.PASS},
+        reasons=[],
+        missing_information=[],
+    )
+    dumped = gate.model_dump(mode="json")
+    assert dumped["status"] == "CHECKS_PASSED"
+    assert dumped["checks"]["policy"] == "PASS"
+
+    assessment = SecurityAssessment(
+        finding_id="F-001",
+        applicability=Applicability.APPLICABLE,
+        evidence_refs=["main.tf:1"],
+        impact="Low",
+        assumptions=[],
+        required_constraints=[],
+        missing_information=[],
+        recommendation="Fix",
+    )
+    dumped_sa = assessment.model_dump(mode="json")
+    assert dumped_sa["applicability"] == "APPLICABLE"

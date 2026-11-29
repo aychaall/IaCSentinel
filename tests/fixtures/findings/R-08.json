@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-08",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_79",
+  "severity": "HIGH",
+  "file": "tests/fixtures/terraform/R-08/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_instance.demo_ec2",
+  "title": "Ensure Instance Metadata Service Version 2 is enabled",
+  "evidence": "metadata_options http_tokens is set to optional",
+  "scanner_version": "3.4.11"
+}

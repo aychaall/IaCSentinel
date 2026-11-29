@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-02",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_145",
+  "severity": "HIGH",
+  "file": "tests/fixtures/terraform/R-02/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_s3_bucket.demo_bucket",
+  "title": "Ensure S3 bucket is encrypted with KMS",
+  "evidence": "Missing explicit server-side encryption configuration",
+  "scanner_version": "3.4.11"
+}

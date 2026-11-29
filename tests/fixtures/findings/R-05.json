@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-05",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_17",
+  "severity": "CRITICAL",
+  "file": "tests/fixtures/terraform/R-05/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_db_instance.demo_rds",
+  "title": "Ensure RDS database instance is not publicly accessible",
+  "evidence": "publicly_accessible argument is set to true",
+  "scanner_version": "3.4.11"
+}

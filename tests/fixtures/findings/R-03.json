@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-03",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_21",
+  "severity": "MEDIUM",
+  "file": "tests/fixtures/terraform/R-03/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_s3_bucket.demo_bucket",
+  "title": "Ensure S3 bucket has versioning enabled",
+  "evidence": "S3 bucket versioning is not enabled",
+  "scanner_version": "3.4.11"
+}

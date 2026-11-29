@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-04",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_24",
+  "severity": "CRITICAL",
+  "file": "tests/fixtures/terraform/R-04/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_security_group.demo_sg",
+  "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+  "evidence": "Ingress rule permits 0.0.0.0/0 on port 22",
+  "scanner_version": "3.4.11"
+}

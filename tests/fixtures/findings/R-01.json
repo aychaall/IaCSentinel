@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-01",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_54",
+  "severity": "HIGH",
+  "file": "tests/fixtures/terraform/R-01/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_s3_bucket.demo_bucket",
+  "title": "Ensure S3 bucket has public access block",
+  "evidence": "aws_s3_bucket lacks public access block controls",
+  "scanner_version": "3.4.11"
+}

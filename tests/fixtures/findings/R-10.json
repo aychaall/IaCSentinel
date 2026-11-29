@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-10",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_7",
+  "severity": "MEDIUM",
+  "file": "tests/fixtures/terraform/R-10/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_kms_key.demo_key",
+  "title": "Ensure rotation for customer created CMKs is enabled",
+  "evidence": "enable_key_rotation is set to false",
+  "scanner_version": "3.4.11"
+}

@@ -1,0 +1,10 @@
+{
+  "proposal_id": "P-R01-001",
+  "verdict": "APPROVED",
+  "issues": [],
+  "evidence_refs": [
+    "tests/fixtures/terraform/R-01/vulnerable.tf:1-3"
+  ],
+  "required_revision": [],
+  "missing_information": []
+}

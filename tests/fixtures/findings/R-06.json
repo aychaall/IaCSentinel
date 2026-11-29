@@ -1,0 +1,15 @@
+{
+  "finding_id": "F-R-06",
+  "tool": "Checkov",
+  "rule_id": "CKV_AWS_16",
+  "severity": "HIGH",
+  "file": "tests/fixtures/terraform/R-06/vulnerable.tf",
+  "line_range": [
+    1,
+    5
+  ],
+  "resource_address": "aws_db_instance.demo_rds",
+  "title": "Ensure RDS storage is encrypted",
+  "evidence": "storage_encrypted argument is false",
+  "scanner_version": "3.4.11"
+}

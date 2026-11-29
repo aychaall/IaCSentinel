@@ -1,0 +1,14 @@
+{
+  "proposal_id": "P-R01-001",
+  "finding_id": "F-R-01",
+  "target_path": "tests/fixtures/terraform/R-01/vulnerable.tf",
+  "target_resource": "aws_s3_bucket.demo_bucket",
+  "unified_diff": "--- a/vulnerable.tf\n+++ b/vulnerable.tf\n@@ -3,0 +4,8 @@\n+resource \"aws_s3_bucket_public_access_block\" \"demo_bucket\" {\n+  bucket = aws_s3_bucket.demo_bucket.id\n+  block_public_acls       = true\n+  block_public_policy     = true\n+  ignore_public_acls      = true\n+  restrict_public_buckets = true\n+}\n",
+  "rationale": "Add public access block to enforce S3 bucket security",
+  "assumptions": [
+    "Bucket identity remains unchanged"
+  ],
+  "touched_resources": [
+    "aws_s3_bucket_public_access_block.demo_bucket"
+  ]
+}
