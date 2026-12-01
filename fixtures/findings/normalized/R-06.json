@@ -3,7 +3,7 @@
   "tool": "Checkov",
   "rule_id": "CKV_AWS_16",
   "severity": "HIGH",
-  "file": "tests/fixtures/terraform/R-06/vulnerable.tf",
+  "file": "fixtures/terraform/vulnerable/R-06.tf",
   "line_range": [
     1,
     5

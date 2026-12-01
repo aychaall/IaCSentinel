@@ -404,25 +404,28 @@ It defines:
 
 ## 12. Shared Fixture Conventions and Locations
 
-Shared test fixtures are organized under `tests/fixtures/`:
+Shared fixtures are organized in the top-level `fixtures/` directory (kept separate from `tests/`):
 
 ```text
-tests/fixtures/
-├── README.md               # Fixture documentation and rule catalog mapping
-├── terraform/              # Sample vulnerable and safe Terraform files
-│   ├── R-01/ (vulnerable.tf, safe.tf)
-│   ├── R-02/
-│   ├── ...
-│   └── R-10/
-├── findings/               # Normalized Finding JSON files for all 10 rules
-│   ├── R-01.json
-│   ├── ...
-│   └── R-10.json
-└── agent_outputs/          # Representative serialized outputs for each agent
-    ├── security_assessment.json
-    ├── patch_proposal.json
-    ├── review_decision.json
-    └── abstention.json
+fixtures/
+├── README.md                   # Fixture documentation and rule catalog mapping
+├── terraform/
+│   ├── vulnerable/             # R-01.tf .. R-10.tf
+│   ├── secure/                 # R-01.tf .. R-10.tf
+│   └── edge_cases/             # Reserved for edge-case Terraform fixtures
+├── findings/
+│   ├── normalized/             # R-01.json .. R-10.json (Finding schema)
+│   ├── checkov/                # Reserved for raw Checkov outputs
+│   └── trivy/                  # Reserved for raw Trivy outputs
+├── expected/
+│   ├── assessments/            # security_assessment.json, abstention.json
+│   ├── reviews/                # review_decision.json
+│   └── verification/           # Reserved for verification report fixtures
+├── patches/
+│   ├── valid/                  # patch_proposal.json
+│   ├── invalid/                # Reserved for gate-rejected patches
+│   └── adversarial/            # Reserved for adversarial patches
+└── secrets/                    # Reserved for synthetic secret-canary fixtures
 ```
 
 ---

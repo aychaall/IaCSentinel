@@ -4,6 +4,6 @@
     "Approved ingress CIDR range from operational environment"
   ],
   "evidence_refs": [
-    "tests/fixtures/terraform/R-04/vulnerable.tf:6-11"
+    "fixtures/terraform/vulnerable/R-04.tf:6-11"
   ]
 }
