@@ -412,20 +412,14 @@ fixtures/
 ├── terraform/
 │   ├── vulnerable/             # R-01.tf .. R-10.tf
 │   ├── secure/                 # R-01.tf .. R-10.tf
-│   └── edge_cases/             # Reserved for edge-case Terraform fixtures
+│   └── edge_cases/             # Variables, locals, IPv6, missing values, policy-dependent cases
 ├── findings/
-│   ├── normalized/             # R-01.json .. R-10.json (Finding schema)
-│   ├── checkov/                # Reserved for raw Checkov outputs
-│   └── trivy/                  # Reserved for raw Trivy outputs
+│   └── normalized/             # R-01.json .. R-10.json (Finding schema)
 ├── expected/
 │   ├── assessments/            # security_assessment.json, abstention.json
-│   ├── reviews/                # review_decision.json
-│   └── verification/           # Reserved for verification report fixtures
-├── patches/
-│   ├── valid/                  # patch_proposal.json
-│   ├── invalid/                # Reserved for gate-rejected patches
-│   └── adversarial/            # Reserved for adversarial patches
-└── secrets/                    # Reserved for synthetic secret-canary fixtures
+│   └── reviews/                # review_decision.json
+└── patches/
+    └── valid/                  # patch_proposal.json
 ```
 
 ---

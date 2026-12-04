@@ -91,3 +91,27 @@ def test_agent_output_fixtures_validate():
     ab = Abstention.model_validate(ab_data)
     assert ab.reason
     assert len(ab.missing_information) > 0
+
+
+@pytest.mark.parametrize(
+    "edge_filename",
+    [
+        "edge_s3_default_encryption.tf",
+        "edge_ssh_ipv6_and_var.tf",
+        "edge_ebs_dynamic_locals.tf",
+        "edge_iam_condition_wildcard.tf",
+        "edge_kms_asymmetric_key.tf",
+    ],
+)
+def test_edge_case_fixtures_exist(edge_filename):
+    edge_file = FIXTURES_DIR / "terraform" / "edge_cases" / edge_filename
+    assert edge_file.exists(), f"Missing edge case fixture: {edge_filename}"
+    assert len(edge_file.read_text(encoding="utf-8").strip()) > 0
+
+
+def test_no_empty_directories_in_fixtures():
+    empty_dirs = [
+        p for p in FIXTURES_DIR.rglob("*")
+        if p.is_dir() and not any(p.iterdir())
+    ]
+    assert empty_dirs == [], f"Unexpected empty directories in fixtures/: {empty_dirs}"

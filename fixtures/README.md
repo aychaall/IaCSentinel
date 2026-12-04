@@ -5,15 +5,11 @@ This directory contains standardized shared fixtures for IaCSentinel, kept separ
 ## Structure
 
 - `terraform/vulnerable/` & `terraform/secure/`: Sample vulnerable (`R-01.tf`..`R-10.tf`) and secure (`R-01.tf`..`R-10.tf`) Terraform configurations for all 10 curated AWS security control categories.
-- `terraform/edge_cases/`: Reserved for edge-case Terraform fixtures (variables, locals, dynamic blocks).
+- `terraform/edge_cases/`: Edge-case Terraform configurations testing variables, locals, IPv6 rules, missing values, and policy-dependent controls (`edge_s3_default_encryption.tf`, `edge_ssh_ipv6_and_var.tf`, `edge_ebs_dynamic_locals.tf`, `edge_iam_condition_wildcard.tf`, `edge_kms_asymmetric_key.tf`).
 - `findings/normalized/`: Normalized `Finding` JSON files (`R-01.json`..`R-10.json`), validated against the `Finding` Pydantic model.
-- `findings/checkov/` & `findings/trivy/`: Reserved for raw scanner outputs (Member A).
 - `expected/assessments/`: Representative `SecurityAssessment` (`security_assessment.json`) and `Abstention` (`abstention.json`) outputs.
 - `expected/reviews/`: Representative `ReviewDecision` (`review_decision.json`) output.
-- `expected/verification/`: Reserved for verification report fixtures (Member B).
 - `patches/valid/`: Representative `PatchProposal` (`patch_proposal.json`).
-- `patches/invalid/` & `patches/adversarial/`: Reserved for gate rejection and adversarial patch fixtures (Members B & C).
-- `secrets/`: Reserved for synthetic secret-canary fixtures (Member A).
 
 ## Rule Catalog Mapping & Ownership
 
