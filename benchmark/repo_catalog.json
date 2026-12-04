@@ -1,0 +1,31 @@
+{
+  "catalog_version": "1.0",
+  "target_resources": [
+    "aws_s3_bucket",
+    "aws_security_group",
+    "aws_db_instance",
+    "aws_ebs_volume",
+    "aws_instance",
+    "aws_iam_policy",
+    "aws_kms_key"
+  ],
+  "repositories": [
+    {
+      "name": "bridgecrewio/terragoat",
+      "url": "https://github.com/bridgecrewio/terragoat.git",
+      "subpaths": [
+        "terraform/aws"
+      ],
+      "description": "Vulnerable-by-design AWS Terraform training repository"
+    },
+    {
+      "name": "ManassehV2/IaC_Violation_Detection",
+      "url": "https://github.com/ManassehV2/IaC_Violation_Detection.git",
+      "subpaths": [
+        "dataset"
+      ],
+      "description": "Labeled Terraform AWS violation CSV datasets"
+    }
+  ],
+  "huggingface_csvs": []
+}
