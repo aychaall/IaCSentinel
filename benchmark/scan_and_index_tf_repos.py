@@ -98,6 +98,60 @@ def run_checkov_scan(target_dir: Path) -> list[dict[str, Any]]:
     return failed
 
 
+_IDENTIFIER_KEYS = {"bucket", "name", "identifier", "description", "tags"}
+
+
+def _normalize_ast_value(value: Any, key_name: str | None = None) -> Any:
+    """Normalize parsed HCL2 structures for structural deduplication."""
+    if key_name in _IDENTIFIER_KEYS and isinstance(value, str):
+        return "<ID>"
+    if isinstance(value, dict):
+        return {
+            k: _normalize_ast_value(v, key_name=k)
+            for k, v in sorted(value.items())
+        }
+    if isinstance(value, list):
+        normalized = [_normalize_ast_value(v, key_name=key_name) for v in value]
+        return sorted(normalized, key=lambda item: json.dumps(item, sort_keys=True))
+    return value
+
+
+def compute_structural_hash(content: str) -> str | None:
+    """Compute a SHA-256 hash of normalized AWS resource AST blocks."""
+    try:
+        parsed = hcl2.loads(content)
+    except Exception:
+        return None
+
+    normalized_resources: list[dict[str, Any]] = []
+    for block in parsed.get("resource", []):
+        if not isinstance(block, dict):
+            continue
+        for res_type, res_instances in sorted(block.items()):
+            if res_type not in RESOURCE_TO_DEFAULT_RULES:
+                continue
+            if isinstance(res_instances, dict):
+                for _res_name, attrs in sorted(res_instances.items()):
+                    normalized_resources.append(
+                        {
+                            "resource_type": res_type,
+                            "attributes": _normalize_ast_value(attrs),
+                        }
+                    )
+    if not normalized_resources:
+        return None
+    canonical = json.dumps(normalized_resources, sort_keys=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _resolve_eval_split(split_name: str, tf_path: Path) -> str:
+    """Assign repository-level eval_split ('train_or_dev' or 'held_out') to prevent leakage."""
+    path_str = str(tf_path).replace("\\", "/")
+    if split_name == "held_out" or "RhinoSecurityLabs__cloudgoat" in path_str:
+        return "held_out"
+    return "train_or_dev"
+
+
 def extract_aws_resources(tf_path: Path) -> list[dict[str, Any]]:
     """Parse a .tf file with python-hcl2 and return target AWS resource metadata."""
     content = tf_path.read_text(encoding="utf-8", errors="replace")
@@ -130,12 +184,15 @@ def index_and_export(
     output_jsonl: Path,
     output_index: Path,
     use_checkov: bool = False,
+    dedup_mode: str = "structural",
 ) -> dict[str, Any]:
     """Index .tf files across scan_dirs and export training JSONL + summary index."""
     records: list[dict[str, Any]] = []
     seen_hashes: set[str] = set()
     by_rule: dict[str, int] = {f"R-{i:02d}": 0 for i in range(1, 11)}
     by_resource: dict[str, int] = {}
+    by_eval_split: dict[str, int] = {"train_or_dev": 0, "held_out": 0}
+    duplicates_skipped = 0
 
     checkov_by_file: dict[str, list[dict[str, Any]]] = {}
     if use_checkov:
@@ -153,14 +210,23 @@ def index_and_export(
             content = tf_file.read_text(encoding="utf-8", errors="replace").strip()
             if not content:
                 continue
-            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
-            if digest in seen_hashes:
+            exact_digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            struct_digest = compute_structural_hash(content)
+
+            dedup_key = (
+                struct_digest if (dedup_mode == "structural" and struct_digest) else exact_digest
+            )
+            if dedup_key in seen_hashes:
+                duplicates_skipped += 1
                 continue
 
             resources = extract_aws_resources(tf_file)
             if not resources:
                 continue
-            seen_hashes.add(digest)
+            seen_hashes.add(dedup_key)
+
+            eval_split = _resolve_eval_split(split, tf_file)
+            by_eval_split[eval_split] = by_eval_split.get(eval_split, 0) + 1
 
             file_findings = checkov_by_file.get(tf_file.name, [])
             mapped_rules = sorted(
@@ -183,8 +249,10 @@ def index_and_export(
 
             records.append(
                 {
-                    "id": digest[:12],
+                    "id": exact_digest[:12],
+                    "structural_hash": (struct_digest or exact_digest)[:12],
                     "split": split,
+                    "eval_split": eval_split,
                     "file": str(tf_file).replace("\\", "/"),
                     "rule_keys": mapped_rules,
                     "resources": [r["resource_address"] for r in resources],
@@ -201,7 +269,10 @@ def index_and_export(
 
     index_data = {
         "total_records": len(records),
+        "duplicates_skipped": duplicates_skipped,
+        "dedup_mode": dedup_mode,
         "checkov_enabled": use_checkov,
+        "counts_by_eval_split": by_eval_split,
         "counts_by_rule": by_rule,
         "counts_by_resource_type": by_resource,
         "jsonl_path": str(output_jsonl).replace("\\", "/"),
@@ -220,7 +291,7 @@ def main() -> None:
         action="append",
         type=Path,
         default=None,
-        help="Directory to scan/index (repeatable; defaults to benchmark/datasets/train_or_dev, held_out, terragoat)",
+        help="Directory to scan/index (repeatable; defaults to benchmark/datasets/train_or_dev, held_out, terragoat, harvested)",
     )
     parser.add_argument(
         "--output-jsonl",
@@ -239,6 +310,12 @@ def main() -> None:
         action="store_true",
         help="Run Checkov scanner to attach CKV_AWS_* labels to each record",
     )
+    parser.add_argument(
+        "--dedup-mode",
+        choices=["exact", "structural"],
+        default="structural",
+        help="Deduplication strategy: 'structural' (AST-normalized, default) or 'exact' (SHA-256).",
+    )
     args = parser.parse_args()
 
     scan_dirs = args.scan_dir or [
@@ -252,10 +329,11 @@ def main() -> None:
         output_jsonl=args.output_jsonl,
         output_index=args.output_index,
         use_checkov=args.run_checkov,
+        dedup_mode=args.dedup_mode,
     )
     print(
-        f"Indexed {summary['total_records']} records -> {args.output_jsonl} "
-        f"(index: {args.output_index})"
+        f"Indexed {summary['total_records']} records (skipped {summary['duplicates_skipped']} duplicates) "
+        f"-> {args.output_jsonl} (index: {args.output_index})"
     )
 
 

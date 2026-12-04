@@ -1,6 +1,12 @@
 {
   "total_records": 118,
+  "duplicates_skipped": 0,
+  "dedup_mode": "structural",
   "checkov_enabled": true,
+  "counts_by_eval_split": {
+    "train_or_dev": 32,
+    "held_out": 86
+  },
   "counts_by_rule": {
     "R-01": 13,
     "R-02": 53,

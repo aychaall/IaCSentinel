@@ -129,3 +129,43 @@ def test_extract_and_index_training_corpus(tmp_path: Path):
     rec = json.loads(lines[0])
     assert rec["rule_keys"] == ["R-10"]
     assert rec["split"] == "train_or_dev"
+
+
+def test_structural_deduplication_and_eval_split(tmp_path: Path):
+    train_dir = tmp_path / "train_or_dev"
+    held_dir = tmp_path / "held_out"
+    train_dir.mkdir()
+    held_dir.mkdir()
+
+    # Two trivial clones (only bucket name & resource label differ) -> should collapse to 1
+    (train_dir / "s3_a.tf").write_text(
+        'resource "aws_s3_bucket" "bucket_a" {\n  bucket = "name-alpha"\n}\n',
+        encoding="utf-8",
+    )
+    (train_dir / "s3_b.tf").write_text(
+        'resource "aws_s3_bucket" "bucket_b" {\n  bucket = "name-beta"\n}\n',
+        encoding="utf-8",
+    )
+    # Different security configuration in held_out -> must NOT collapse
+    (held_dir / "ebs_safe.tf").write_text(
+        'resource "aws_ebs_volume" "v1" {\n  size = 20\n  encrypted = true\n}\n',
+        encoding="utf-8",
+    )
+    (held_dir / "ebs_vuln.tf").write_text(
+        'resource "aws_ebs_volume" "v2" {\n  size = 20\n  encrypted = false\n}\n',
+        encoding="utf-8",
+    )
+
+    jsonl_out = tmp_path / "corpus.jsonl"
+    idx_out = tmp_path / "index.json"
+    summary = index_and_export(
+        [train_dir, held_dir],
+        jsonl_out,
+        idx_out,
+        use_checkov=False,
+        dedup_mode="structural",
+    )
+
+    assert summary["total_records"] == 3
+    assert summary["duplicates_skipped"] == 1
+    assert summary["counts_by_eval_split"] == {"train_or_dev": 1, "held_out": 2}
