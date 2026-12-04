@@ -111,7 +111,8 @@ def test_committed_benchmark_manifest_and_ground_truth_valid():
     manifest = json.loads((bench_dir / "MANIFEST.json").read_text(encoding="utf-8"))
     cases = json.loads((bench_dir / "ground_truth" / "cases.json").read_text(encoding="utf-8"))
 
-    assert manifest["benchmark_version"] == "1.0"
+    assert manifest["benchmark_version"] in {"1.0", "1.1"}
+    assert len(manifest["sources"]) == 9
     assert len(cases) >= 30
     for c in cases:
         assert (Path(__file__).resolve().parents[2] / c["file"]).exists()
