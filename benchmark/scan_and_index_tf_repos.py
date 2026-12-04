@@ -245,6 +245,7 @@ def main() -> None:
         Path("benchmark/datasets/train_or_dev"),
         Path("benchmark/datasets/held_out"),
         Path("benchmark/datasets/terragoat"),
+        Path("benchmark/datasets/harvested"),
     ]
     summary = index_and_export(
         scan_dirs=scan_dirs,

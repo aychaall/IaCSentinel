@@ -1,27 +1,27 @@
 {
-  "total_records": 40,
+  "total_records": 118,
   "checkov_enabled": true,
   "counts_by_rule": {
-    "R-01": 1,
-    "R-02": 14,
-    "R-03": 12,
-    "R-04": 8,
+    "R-01": 13,
+    "R-02": 53,
+    "R-03": 51,
+    "R-04": 35,
     "R-05": 3,
-    "R-06": 9,
-    "R-07": 4,
-    "R-08": 13,
-    "R-09": 4,
-    "R-10": 1
+    "R-06": 15,
+    "R-07": 30,
+    "R-08": 32,
+    "R-09": 26,
+    "R-10": 10
   },
   "counts_by_resource_type": {
-    "aws_s3_bucket": 22,
-    "aws_s3_bucket_public_access_block": 4,
-    "aws_security_group": 14,
-    "aws_instance": 14,
-    "aws_db_instance": 9,
-    "aws_ebs_volume": 4,
-    "aws_iam_policy": 5,
-    "aws_kms_key": 1
+    "aws_s3_bucket": 42,
+    "aws_s3_bucket_public_access_block": 11,
+    "aws_security_group": 55,
+    "aws_instance": 39,
+    "aws_db_instance": 16,
+    "aws_ebs_volume": 5,
+    "aws_iam_policy": 42,
+    "aws_kms_key": 4
   },
   "jsonl_path": "benchmark/datasets/training_corpus.jsonl"
 }

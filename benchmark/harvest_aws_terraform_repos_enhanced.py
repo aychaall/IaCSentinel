@@ -28,6 +28,48 @@ DEFAULT_SEED_REPOS: list[dict[str, Any]] = [
         "subpaths": ["dataset"],
         "description": "Labeled Terraform AWS violation CSV datasets",
     },
+    {
+        "name": "terraform-aws-modules/terraform-aws-kms",
+        "url": "https://github.com/terraform-aws-modules/terraform-aws-kms.git",
+        "subpaths": ["*.tf"],
+        "description": "Official Terraform AWS KMS module (enriches R-10 KMS rotation & edge cases)",
+    },
+    {
+        "name": "cloudposse/terraform-aws-kms-key",
+        "url": "https://github.com/cloudposse/terraform-aws-kms-key.git",
+        "subpaths": ["*.tf"],
+        "description": "CloudPosse AWS KMS key module (enriches R-10)",
+    },
+    {
+        "name": "terraform-aws-modules/terraform-aws-s3-bucket",
+        "url": "https://github.com/terraform-aws-modules/terraform-aws-s3-bucket.git",
+        "subpaths": ["*.tf"],
+        "description": "Official Terraform AWS S3 module (enriches R-01, R-02, R-03)",
+    },
+    {
+        "name": "terraform-aws-modules/terraform-aws-rds",
+        "url": "https://github.com/terraform-aws-modules/terraform-aws-rds.git",
+        "subpaths": ["*.tf"],
+        "description": "Official Terraform AWS RDS module (enriches R-05, R-06)",
+    },
+    {
+        "name": "terraform-aws-modules/terraform-aws-security-group",
+        "url": "https://github.com/terraform-aws-modules/terraform-aws-security-group.git",
+        "subpaths": ["*.tf"],
+        "description": "Official Terraform AWS Security Group module (enriches R-04)",
+    },
+    {
+        "name": "terraform-aws-modules/terraform-aws-ec2-instance",
+        "url": "https://github.com/terraform-aws-modules/terraform-aws-ec2-instance.git",
+        "subpaths": ["*.tf"],
+        "description": "Official Terraform AWS EC2 instance module (enriches R-07, R-08)",
+    },
+    {
+        "name": "RhinoSecurityLabs/cloudgoat",
+        "url": "https://github.com/RhinoSecurityLabs/cloudgoat.git",
+        "subpaths": ["*.tf"],
+        "description": "Vulnerable AWS Terraform scenarios (enriches R-09 IAM & multi-resource cases)",
+    },
 ]
 
 AWS_RESOURCE_KEYWORDS = [
