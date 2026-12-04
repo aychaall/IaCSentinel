@@ -1,0 +1,47 @@
+{
+  "benchmark_version": "1.0",
+  "sources": [
+    {
+      "name": "bridgecrewio/terragoat",
+      "url": "https://github.com/bridgecrewio/terragoat",
+      "commit": "729f8da62c6a85ce4af5ad3d123de97776d954c4",
+      "files_copied": [
+        "consts.tf",
+        "db-app.tf",
+        "ec2.tf",
+        "ecr.tf",
+        "eks.tf",
+        "elb.tf",
+        "es.tf",
+        "iam.tf",
+        "kms.tf",
+        "lambda.tf",
+        "neptune.tf",
+        "providers.tf",
+        "rds.tf",
+        "s3.tf"
+      ],
+      "destination": "benchmark/datasets/terragoat/"
+    },
+    {
+      "name": "ManassehV2/IaC_Violation_Detection",
+      "url": "https://github.com/ManassehV2/IaC_Violation_Detection",
+      "commit": "185ce3c92846608cf3304b78858c550a51382997",
+      "harvested_count": 36,
+      "train_or_dev_count": 18,
+      "held_out_count": 18
+    }
+  ],
+  "per_rule_counts": {
+    "R-01": 4,
+    "R-02": 4,
+    "R-03": 4,
+    "R-04": 4,
+    "R-05": 4,
+    "R-06": 4,
+    "R-07": 4,
+    "R-08": 4,
+    "R-09": 4,
+    "R-10": 0
+  }
+}

@@ -1,0 +1,907 @@
+[
+  {
+    "case_id": "R-01_case_01",
+    "rule_key": "R-01",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-01_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-01_case_02",
+    "rule_key": "R-01",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-01_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0087",
+      "AVD-AWS-0093"
+    ],
+    "all_reported_avd_rules": [
+      "AC_AWS_0214",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0093",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-01_case_03",
+    "rule_key": "R-01",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-01_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-01_case_04",
+    "rule_key": "R-01",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-01_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-02_case_01",
+    "rule_key": "R-02",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-02_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0088",
+      "AVD-AWS-0132"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-02_case_02",
+    "rule_key": "R-02",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-02_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0088",
+      "AVD-AWS-0132"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-02_case_03",
+    "rule_key": "R-02",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-02_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0088",
+      "AVD-AWS-0132"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-02_case_04",
+    "rule_key": "R-02",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-02_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0088",
+      "AVD-AWS-0132"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-03_case_01",
+    "rule_key": "R-03",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-03_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0090"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-03_case_02",
+    "rule_key": "R-03",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-03_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0090"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-03_case_03",
+    "rule_key": "R-03",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-03_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0090"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-03_case_04",
+    "rule_key": "R-03",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-03_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0090"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0086",
+      "AVD-AWS-0087",
+      "AVD-AWS-0088",
+      "AVD-AWS-0089",
+      "AVD-AWS-0090",
+      "AVD-AWS-0091",
+      "AVD-AWS-0093",
+      "AVD-AWS-0094",
+      "AVD-AWS-0132"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-04_case_01",
+    "rule_key": "R-04",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-04_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0104"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0104",
+      "AVD-AWS-0124"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-04_case_02",
+    "rule_key": "R-04",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-04_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0104",
+      "AVD-AWS-0107"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0104",
+      "AVD-AWS-0107",
+      "AVD-AWS-0124",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-04_case_03",
+    "rule_key": "R-04",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-04_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0104",
+      "AVD-AWS-0107"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0104",
+      "AVD-AWS-0107",
+      "AVD-AWS-0124"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-04_case_04",
+    "rule_key": "R-04",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-04_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0104"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0104"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-05_case_01",
+    "rule_key": "R-05",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-05_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0080",
+      "AVD-AWS-0124",
+      "AVD-AWS-0176"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-05_case_02",
+    "rule_key": "R-05",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-05_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0077",
+      "AVD-AWS-0080",
+      "AVD-AWS-0124",
+      "AVD-AWS-0131",
+      "AVD-AWS-0133",
+      "AVD-AWS-0176",
+      "AVD-AWS-0177"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-05_case_03",
+    "rule_key": "R-05",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-05_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0077",
+      "AVD-AWS-0080",
+      "AVD-AWS-0133",
+      "AVD-AWS-0176",
+      "AVD-AWS-0177"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-05_case_04",
+    "rule_key": "R-05",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-05_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0077",
+      "AVD-AWS-0080",
+      "AVD-AWS-0133",
+      "AVD-AWS-0176",
+      "AVD-AWS-0177"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-06_case_01",
+    "rule_key": "R-06",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-06_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0077",
+      "AVD-AWS-0080",
+      "AVD-AWS-0133",
+      "AVD-AWS-0177"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-06_case_02",
+    "rule_key": "R-06",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-06_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AC_AWS_0227",
+      "AC_AWS_0228",
+      "AC_AWS_0369",
+      "AC_AWS_0479",
+      "AC_AWS_0480",
+      "AVD-AWS-0028",
+      "AVD-AWS-0077",
+      "AVD-AWS-0080",
+      "AVD-AWS-0104",
+      "AVD-AWS-0107",
+      "AVD-AWS-0124",
+      "AVD-AWS-0131",
+      "AVD-AWS-0133",
+      "AVD-AWS-0164",
+      "AVD-AWS-0176",
+      "AVD-AWS-0177",
+      "AVD-AWS-0178"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-06_case_03",
+    "rule_key": "R-06",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-06_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0077",
+      "AVD-AWS-0080",
+      "AVD-AWS-0133",
+      "AVD-AWS-0176",
+      "AVD-AWS-0177"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-06_case_04",
+    "rule_key": "R-06",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-06_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0080"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0077",
+      "AVD-AWS-0080",
+      "AVD-AWS-0124",
+      "AVD-AWS-0133",
+      "AVD-AWS-0176",
+      "AVD-AWS-0177"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-07_case_01",
+    "rule_key": "R-07",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-07_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_eval.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-07_case_02",
+    "rule_key": "R-07",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-07_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_eval.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-07_case_03",
+    "rule_key": "R-07",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-07_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_eval.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0104",
+      "AVD-AWS-0107",
+      "AVD-AWS-0124",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-07_case_04",
+    "rule_key": "R-07",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-07_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_eval.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AC_AWS_0153",
+      "AC_AWS_0227",
+      "AC_AWS_0228",
+      "AC_AWS_0229",
+      "AC_AWS_0479",
+      "AC_AWS_0480",
+      "AVD-AWS-0028",
+      "AVD-AWS-0104",
+      "AVD-AWS-0107",
+      "AVD-AWS-0124",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-08_case_01",
+    "rule_key": "R-08",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-08_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AC_AWS_0153",
+      "AC_AWS_0369",
+      "AC_AWS_0479",
+      "AC_AWS_0480",
+      "AVD-AWS-0028",
+      "AVD-AWS-0131",
+      "AVD-AWS-0178"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-08_case_02",
+    "rule_key": "R-08",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-08_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AC_AWS_0153",
+      "AC_AWS_0479",
+      "AC_AWS_0480",
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-08_case_03",
+    "rule_key": "R-08",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-08_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-08_case_04",
+    "rule_key": "R-08",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-08_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "all_reported_avd_rules": [
+      "AC_AWS_0479",
+      "AC_AWS_0480",
+      "AVD-AWS-0028",
+      "AVD-AWS-0131"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-09_case_01",
+    "rule_key": "R-09",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-09_case_01.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0057"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0057",
+      "AVD-AWS-0066"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-09_case_02",
+    "rule_key": "R-09",
+    "split": "train_or_dev",
+    "file": "benchmark/datasets/train_or_dev/R-09_case_02.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0057"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0057"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-09_case_03",
+    "rule_key": "R-09",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-09_case_03.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0057"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0057"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  },
+  {
+    "case_id": "R-09_case_04",
+    "rule_key": "R-09",
+    "split": "held_out",
+    "file": "benchmark/datasets/held_out/R-09_case_04.tf",
+    "source": "ManassehV2/IaC_Violation_Detection (aws_gold.csv)",
+    "expected_avd_rules": [
+      "AVD-AWS-0057"
+    ],
+    "all_reported_avd_rules": [
+      "AVD-AWS-0057"
+    ],
+    "intent_contract": "contracts/examples/example.intent.yaml",
+    "prohibited_changes": [
+      "delete_resource",
+      "modify_unrelated_resources",
+      "modify_provider_configuration"
+    ],
+    "human_reviewed": false
+  }
+]

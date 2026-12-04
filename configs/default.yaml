@@ -1,0 +1,14 @@
+# Default runtime configuration for IaCSentinel (aligns with PipelineConfig)
+model_id: "qwen2.5-coder:7b"
+scanner_tools:
+  - checkov
+  - trivy
+timeout_seconds: 120
+max_revision_attempts: 2
+verification_enabled: true
+report_format: "markdown"
+
+# Paths
+intent_contract_path: "contracts/examples/example.intent.yaml"
+rules_dir: "rules/aws"
+audit_log_path: "audit_log.jsonl"
