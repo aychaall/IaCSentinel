@@ -151,5 +151,24 @@ def cmd_verify_audit(
     raise typer.Exit(code=1)
 
 
+@app.command("benchmark")
+def cmd_benchmark(
+    split: str = typer.Option("held_out", "--split", help="Dataset split: held_out, train_or_dev, or all"),
+    tools: str = typer.Option("trivy", "--tools", help="Comma-separated scanner tools"),
+    output: str | None = typer.Option(None, "--output", "-o", help="Optional JSON output path"),
+) -> None:
+    """Evaluate scanner detection precision/recall against benchmark/ground_truth/cases.json."""
+    from benchmark.evaluate_ablation import evaluate_ground_truth
+
+    selected_tools = [t.strip() for t in tools.split(",") if t.strip()]
+    summary = evaluate_ground_truth(split=split, tools=selected_tools)
+    payload = json.dumps(summary, indent=2)
+    if output:
+        Path(output).write_text(payload, encoding="utf-8")
+        typer.echo(f"Benchmark summary written to {output}")
+    else:
+        typer.echo(payload)
+
+
 if __name__ == "__main__":
     app()

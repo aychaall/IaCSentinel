@@ -159,3 +159,53 @@ def run_ablation(
         (out / "ablation_results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     return results
+
+
+def evaluate_ground_truth(
+    split: str = "held_out",
+    cases_path: str = "benchmark/ground_truth/cases.json",
+    tools: list[str] | None = None,
+) -> dict[str, Any]:
+    """Evaluate scanner detection precision & recall against benchmark/ground_truth/cases.json."""
+    cases = json.loads(Path(cases_path).read_text(encoding="utf-8"))
+    selected = [c for c in cases if split == "all" or c.get("split") == split]
+
+    tp = fp = fn = 0
+    per_case: list[dict[str, Any]] = []
+    for case in selected:
+        tf_file = case["file"]
+        expected = {r.upper() for r in case.get("expected_avd_rules", [])}
+        findings = scan(tf_file, tools=tools or ["trivy"])
+        detected = set()
+        for f in findings:
+            rid = f.rule_id.upper()
+            detected.add(f"AVD-{rid}" if rid.startswith("AWS-") else rid)
+
+        case_tp = len(expected & detected)
+        case_fp = len(detected - expected)
+        case_fn = len(expected - detected)
+        tp += case_tp
+        fp += case_fp
+        fn += case_fn
+        per_case.append(
+            {
+                "case_id": case["case_id"],
+                "rule_key": case["rule_key"],
+                "tp": case_tp,
+                "fp": case_fp,
+                "fn": case_fn,
+            }
+        )
+
+    precision = round(tp / (tp + fp), 4) if (tp + fp) else 0.0
+    recall = round(tp / (tp + fn), 4) if (tp + fn) else 0.0
+    return {
+        "split": split,
+        "cases_evaluated": len(selected),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "detection_precision": precision,
+        "detection_recall": recall,
+        "per_case": per_case,
+    }
