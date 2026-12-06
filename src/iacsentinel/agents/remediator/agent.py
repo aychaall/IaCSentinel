@@ -59,11 +59,17 @@ def run_remediator(
     raw_result = llm_call("remediator", system_prompt, payload, PatchProposal)
     proposal = PatchProposal.model_validate(raw_result)
 
-    if not proposal.unified_diff.strip():
+    diff_text = proposal.unified_diff.strip()
+    if not diff_text:
         return Abstention(
             reason="Remediation Engineer could not produce a non-empty unified diff.",
             missing_information=["Actionable remediation diff"],
             evidence_refs=assessment.evidence_refs,
         )
+
+    # If the model omitted the --- / +++ file headers before @@, prepend them using target_path.
+    if diff_text.startswith("@@ ") and proposal.target_path:
+        diff_text = f"--- a/{proposal.target_path}\n+++ b/{proposal.target_path}\n{diff_text}\n"
+        proposal = proposal.model_copy(update={"unified_diff": diff_text})
 
     return proposal
