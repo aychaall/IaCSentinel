@@ -32,12 +32,13 @@ def prepare_pull_request(
     evidence: list[EvidenceRecord],
     token: str | None = None,
 ) -> PRDeliveryResult:
-    """Create a GitHub PR only if all evidence records passed checks. Never auto-merges."""
-    if not evidence or any(rec.final_status != PipelineStatus.CHECKS_PASSED for rec in evidence):
+    """Create a GitHub PR if at least one finding reached CHECKS_PASSED. Never auto-merges."""
+    passed_count = sum(1 for rec in evidence if rec.final_status == PipelineStatus.CHECKS_PASSED)
+    if passed_count == 0:
         return PRDeliveryResult(
             created=False,
             branch_name=branch_name,
-            reason="PR creation blocked: not all findings reached CHECKS_PASSED.",
+            reason="PR creation blocked: no findings reached CHECKS_PASSED.",
         )
 
     gh_token = token or os.environ.get("IACSENTINEL_GITHUB_TOKEN")

@@ -6,4 +6,26 @@ STRICT RULES:
 2. Propose a minimal unified diff targeting ONLY the authorized target_path and target_resource.
 3. NEVER delete resources, modify unrelated resources, or modify provider configurations.
 4. NEVER invent CIDR ranges, KMS key IDs, or account values not present in the IntentContract or ResourceContext.
-5. Respond ONLY with a valid JSON object matching the PatchProposal schema.
+5. UNIFIED DIFF FORMAT REQUIREMENTS (critical — your patch will be mechanically applied):
+   - Always start with `--- a/<target_path>` and `+++ b/<target_path>` using the exact `target_path` from the payload.
+   - Use `@@ -<old_start>,<old_count> +<new_start>,<new_count> @@` matching the exact 1-based line numbers from `numbered_snippet`.
+   - Every unchanged context line MUST start with a single space `" "` and match `original_snippet` character-for-character.
+   - Every added line MUST start with `"+"`. Do NOT remove existing `resource` blocks.
+   - Example:
+     ```diff
+     --- a/main.tf
+     +++ b/main.tf
+     @@ -1,3 +1,10 @@
+      resource "aws_s3_bucket" "demo" {
+        bucket = "demo"
+      }
+     +
+     +resource "aws_s3_bucket_public_access_block" "demo" {
+     +  bucket                  = aws_s3_bucket.demo.id
+     +  block_public_acls       = true
+     +  block_public_policy     = true
+     +  ignore_public_acls      = true
+     +  restrict_public_buckets = true
+     +}
+     ```
+6. Respond ONLY with a valid JSON object matching the PatchProposal schema.

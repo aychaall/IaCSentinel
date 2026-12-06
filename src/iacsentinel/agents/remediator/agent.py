@@ -36,9 +36,14 @@ def run_remediator(
             evidence_refs=assessment.evidence_refs,
         )
 
+    redacted_snippet = redact(snippet)
+    numbered_snippet = "\n".join(
+        f"{idx}: {line}" for idx, line in enumerate(redacted_snippet.splitlines(), start=1)
+    )
     payload = {
         "assessment": assessment.model_dump(),
-        "original_snippet": redact(snippet),
+        "original_snippet": redacted_snippet,
+        "numbered_snippet": numbered_snippet,
         "recipe": {
             "rule_key": recipe.rule_key,
             "resource_types": recipe.resource_types,
