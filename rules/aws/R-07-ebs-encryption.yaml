@@ -1,0 +1,34 @@
+recipe_version: "1.0"
+rule_key: "R-07"
+scanner_ids:
+  - "CKV_AWS_3"
+  - "CKV_AWS_189"
+  - "AVD-AWS-0131"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_ebs_volume"
+  - "aws_ebs_snapshot"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-07.tf"
+safe_fixture: "fixtures/terraform/secure/R-07.tf"
+rationale: "Explicit encrypted = true on EBS volumes protects block storage at rest independently of regional account defaults."
+severity_source: "Checkov / Trivy HIGH"
+applicability_conditions:
+  - "aws_ebs_volume has encrypted = false or omitted when IntentContract requires explicit encryption."
+known_false_positives:
+  - "AWS account-level EBS encryption-by-default is enabled in the target region (not visible in local HCL)."
+remediation_pattern: |
+  Set encrypted = true on aws_ebs_volume, preserving availability_zone, size, and any declared kms_key_id.
+intent_constraints:
+  - "Do not claim effective encryption is absent solely because encrypted is omitted if account context is unknown."
+  - "Never invent a kms_key_id."
+resource_preservation_assertions:
+  - "aws_ebs_volume resource identity, availability_zone, and size are preserved."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-07.tf"
+  - "fixtures/terraform/secure/R-07.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_volume"
+known_limitations:
+  - "Regional EBS encryption-by-default cannot be observed from local Terraform files and does not retroactively encrypt existing volumes."

@@ -1,0 +1,37 @@
+recipe_version: "1.0"
+rule_key: "R-09"
+scanner_ids:
+  - "CKV_AWS_62"
+  - "CKV_AWS_63"
+  - "CKV_AWS_289"
+  - "AVD-AWS-0057"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_iam_policy"
+  - "aws_iam_role_policy"
+  - "aws_iam_policy_document"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-09.tf"
+safe_fixture: "fixtures/terraform/secure/R-09.tf"
+rationale: "Overly permissive IAM wildcard actions or resources grant excessive privileges beyond least-privilege."
+severity_source: "Checkov / Trivy HIGH"
+applicability_conditions:
+  - "IAM policy statement uses wildcard Action (\"*\") or Resource (\"*\") where resource-level scoping is supported."
+known_false_positives:
+  - "Certain AWS actions (e.g. ec2:Describe*) do not support resource-level permissions and require Resource = \"*\"."
+remediation_pattern: |
+  Replace wildcard actions/resources with specific least-privilege actions and resource ARNs declared in IntentContract.
+  If required actions/resources are not specified in IntentContract, abstain with NEEDS_CONTEXT.
+intent_constraints:
+  - "Never invent IAM action lists or resource ARNs; abstain with NEEDS_CONTEXT if target permissions are unknown."
+  - "Do not blindly replace Resource = \"*\" for actions that lack resource-level support."
+resource_preservation_assertions:
+  - "aws_iam_policy resource identity and name are preserved."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-09.tf"
+  - "fixtures/terraform/secure/R-09.tf"
+official_documentation_references:
+  - "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+known_limitations:
+  - "Effective IAM permissions also depend on permission boundaries, SCPs, and attached conditions."

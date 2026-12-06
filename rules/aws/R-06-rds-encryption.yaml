@@ -1,0 +1,32 @@
+recipe_version: "1.0"
+rule_key: "R-06"
+scanner_ids:
+  - "CKV_AWS_16"
+  - "AVD-AWS-0079"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_db_instance"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-06.tf"
+safe_fixture: "fixtures/terraform/secure/R-06.tf"
+rationale: "Enabling storage_encrypted on aws_db_instance ensures RDS data at rest is encrypted."
+severity_source: "Checkov / Trivy HIGH"
+applicability_conditions:
+  - "aws_db_instance has storage_encrypted = false or omitted without inherited snapshot encryption."
+known_false_positives:
+  - "Read replicas or snapshot restores inheriting encryption from an already encrypted source."
+remediation_pattern: |
+  Set storage_encrypted = true on aws_db_instance, preserving kms_key_id if already declared.
+intent_constraints:
+  - "Preserve encryption key and compatibility requirements; never invent a kms_key_id."
+  - "Distinguish explicit storage_encrypted = false from unknown/inherited context."
+resource_preservation_assertions:
+  - "aws_db_instance resource identity and identifier remain unchanged."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-06.tf"
+  - "fixtures/terraform/secure/R-06.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance"
+known_limitations:
+  - "Enabling storage_encrypted on an existing unencrypted RDS instance requires replacement or snapshot copy."

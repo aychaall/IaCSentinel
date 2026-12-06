@@ -1,0 +1,36 @@
+recipe_version: "1.0"
+rule_key: "R-04"
+scanner_ids:
+  - "CKV_AWS_24"
+  - "CKV_AWS_25"
+  - "AVD-AWS-0107"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_security_group"
+  - "aws_security_group_rule"
+  - "aws_vpc_security_group_ingress_rule"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-04.tf"
+safe_fixture: "fixtures/terraform/secure/R-04.tf"
+rationale: "Unrestricted ingress (0.0.0.0/0 or ::/0) on SSH (22) or RDP (3389) exposes management ports to the public internet."
+severity_source: "Checkov / Trivy CRITICAL"
+applicability_conditions:
+  - "Security group ingress allows 0.0.0.0/0 or ::/0 (or broad disallowed CIDRs) on port 22 or 3389."
+known_false_positives:
+  - "Bastion hosts explicitly restricted to corporate VPN CIDRs via variables."
+remediation_pattern: |
+  Replace 0.0.0.0/0 or ::/0 cidr_blocks on SSH/RDP ingress with approved_cidr_ranges from IntentContract.
+  If approved_cidr_ranges are not declared in IntentContract, abstain with NEEDS_CONTEXT.
+intent_constraints:
+  - "Use only approved CIDR ranges from IntentContract; never invent or guess a CIDR."
+  - "Abstain with NEEDS_CONTEXT when approved CIDR ranges are missing."
+resource_preservation_assertions:
+  - "aws_security_group resource identity and non-SSH/RDP rules remain intact."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-04.tf"
+  - "fixtures/terraform/secure/R-04.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group"
+known_limitations:
+  - "Cannot determine effective reachability if security group is not attached or behind NACL/ALB."

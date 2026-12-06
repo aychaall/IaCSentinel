@@ -1,0 +1,33 @@
+recipe_version: "1.0"
+rule_key: "R-03"
+scanner_ids:
+  - "CKV_AWS_21"
+  - "AVD-AWS-0090"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_s3_bucket"
+  - "aws_s3_bucket_versioning"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-03.tf"
+safe_fixture: "fixtures/terraform/secure/R-03.tf"
+rationale: "S3 bucket versioning protects against accidental deletion or overwrite when required by recovery or compliance policy."
+severity_source: "Checkov / Trivy MEDIUM"
+applicability_conditions:
+  - "Treat as a recovery, resilience, or compliance requirement when IntentContract or policy requires versioning."
+known_false_positives:
+  - "Ephemeral/scratch buckets where versioning is intentionally omitted for cost control."
+remediation_pattern: |
+  Add an aws_s3_bucket_versioning resource referencing the bucket with versioning_configuration { status = "Enabled" }.
+intent_constraints:
+  - "Only enable versioning when IntentContract or policy requires it."
+  - "Preserve aws_s3_bucket identity."
+resource_preservation_assertions:
+  - "aws_s3_bucket resource remains intact."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-03.tf"
+  - "fixtures/terraform/secure/R-03.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_versioning"
+known_limitations:
+  - "Enabling versioning increases storage usage unless paired with lifecycle expiration rules."

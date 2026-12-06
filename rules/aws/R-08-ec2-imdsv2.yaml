@@ -1,0 +1,32 @@
+recipe_version: "1.0"
+rule_key: "R-08"
+scanner_ids:
+  - "CKV_AWS_79"
+  - "AVD-AWS-0028"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_instance"
+  - "aws_launch_template"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-08.tf"
+safe_fixture: "fixtures/terraform/secure/R-08.tf"
+rationale: "Enforcing IMDSv2 (http_tokens = \"required\") mitigates SSRF-based credential theft from EC2 instance metadata."
+severity_source: "Checkov / Trivy HIGH"
+applicability_conditions:
+  - "aws_instance lacks metadata_options with http_tokens = \"required\"."
+known_false_positives:
+  - "Account-level or AMI-level IMDSv2 defaults, or legacy workloads explicitly requiring IMDSv1."
+remediation_pattern: |
+  Add or update metadata_options block on aws_instance with http_endpoint = "enabled" and http_tokens = "required".
+intent_constraints:
+  - "Set http_tokens = \"required\" only when recipe and compatibility context support it; note application compatibility impact."
+resource_preservation_assertions:
+  - "aws_instance resource identity, ami, and instance_type are preserved."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-08.tf"
+  - "fixtures/terraform/secure/R-08.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance#metadata-options"
+known_limitations:
+  - "Legacy AWS SDKs or applications running on the instance may break if they rely on IMDSv1."

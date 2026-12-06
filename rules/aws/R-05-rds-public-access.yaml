@@ -1,0 +1,32 @@
+recipe_version: "1.0"
+rule_key: "R-05"
+scanner_ids:
+  - "CKV_AWS_17"
+  - "AVD-AWS-0180"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_db_instance"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-05.tf"
+safe_fixture: "fixtures/terraform/secure/R-05.tf"
+rationale: "Setting publicly_accessible = true on an RDS instance is an exposure signal that may allow internet reachability depending on VPC/SG controls."
+severity_source: "Checkov / Trivy HIGH"
+applicability_conditions:
+  - "aws_db_instance has publicly_accessible = true."
+known_false_positives:
+  - "RDS instance deployed in private subnets with no internet gateway route."
+remediation_pattern: |
+  Set publicly_accessible = false on aws_db_instance when IntentContract confirms private network placement.
+intent_constraints:
+  - "Do not break required connectivity; abstain with NEEDS_CONTEXT if target network architecture is unknown."
+  - "Preserve DB identifier, engine, and storage."
+resource_preservation_assertions:
+  - "aws_db_instance resource identity and identifier are preserved."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-05.tf"
+  - "fixtures/terraform/secure/R-05.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance"
+known_limitations:
+  - "publicly_accessible=true alone does not prove actual internet reachability without subnet/route context."

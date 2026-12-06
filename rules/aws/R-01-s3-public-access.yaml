@@ -1,0 +1,44 @@
+recipe_version: "1.0"
+rule_key: "R-01"
+scanner_ids:
+  - "CKV_AWS_53"
+  - "CKV_AWS_54"
+  - "CKV_AWS_55"
+  - "CKV_AWS_56"
+  - "CKV2_AWS_6"
+  - "AVD-AWS-0086"
+  - "AVD-AWS-0087"
+  - "AVD-AWS-0091"
+  - "AVD-AWS-0093"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_s3_bucket"
+  - "aws_s3_bucket_public_access_block"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-01.tf"
+safe_fixture: "fixtures/terraform/secure/R-01.tf"
+rationale: "S3 buckets without public access block controls risk unintended public exposure of stored objects."
+severity_source: "Checkov / Trivy HIGH"
+applicability_conditions:
+  - "Resource is aws_s3_bucket without an associated aws_s3_bucket_public_access_block enabling all four block flags."
+  - "IntentContract security_requirements.aws_s3_bucket.public_access.allowed is false."
+known_false_positives:
+  - "Account-level S3 public access block may enforce blocking outside this Terraform module."
+  - "Intentional static website hosting buckets explicitly permitted by IntentContract."
+remediation_pattern: |
+  Add an aws_s3_bucket_public_access_block resource linked to the bucket with block_public_acls = true,
+  block_public_policy = true, ignore_public_acls = true, and restrict_public_buckets = true.
+intent_constraints:
+  - "Preserve aws_s3_bucket resource identity and bucket name."
+  - "Respect security_requirements.aws_s3_bucket.public_access.allowed if explicitly set."
+resource_preservation_assertions:
+  - "aws_s3_bucket resource remains present with unchanged bucket identifier."
+  - "No unrelated resources or provider blocks modified."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-01.tf"
+  - "fixtures/terraform/secure/R-01.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block"
+known_limitations:
+  - "Cannot observe AWS account-level S3 public access block settings from local Terraform alone."

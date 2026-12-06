@@ -1,0 +1,38 @@
+recipe_version: "1.0"
+rule_key: "R-02"
+scanner_ids:
+  - "CKV_AWS_19"
+  - "CKV_AWS_145"
+  - "CKV2_AWS_62"
+  - "AVD-AWS-0088"
+  - "AVD-AWS-0132"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_s3_bucket"
+  - "aws_s3_bucket_server_side_encryption_configuration"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-02.tf"
+safe_fixture: "fixtures/terraform/secure/R-02.tf"
+rationale: "Explicit S3 server-side encryption configuration ensures declared encryption algorithm (AES256 or aws:kms) and key policy compliance."
+severity_source: "Checkov / Trivy HIGH"
+applicability_conditions:
+  - "IntentContract requires explicit encryption or specific algorithm (e.g. aws:kms) on aws_s3_bucket."
+  - "Absence of explicit Terraform block alone does not prove objects are unencrypted since S3 defaults to SSE-S3."
+known_false_positives:
+  - "AWS S3 applies SSE-S3 (AES256) by default to new object uploads even without an explicit Terraform block."
+remediation_pattern: |
+  Add aws_s3_bucket_server_side_encryption_configuration with sse_algorithm matching IntentContract
+  allowed_algorithms (e.g. AES256 or aws:kms with an approved kms_master_key_id if provided).
+intent_constraints:
+  - "Use only allowed_algorithms from IntentContract; never invent a KMS key ARN."
+  - "Abstain with NEEDS_CONTEXT if aws:kms is required without a specified KMS key."
+resource_preservation_assertions:
+  - "aws_s3_bucket resource identity is preserved."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-02.tf"
+  - "fixtures/terraform/secure/R-02.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_server_side_encryption_configuration"
+known_limitations:
+  - "Does not retroactively re-encrypt pre-existing S3 objects."

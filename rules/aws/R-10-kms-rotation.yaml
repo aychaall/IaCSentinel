@@ -1,0 +1,32 @@
+recipe_version: "1.0"
+rule_key: "R-10"
+scanner_ids:
+  - "CKV_AWS_7"
+  - "AVD-AWS-0065"
+tested_versions:
+  checkov: "3.4.11"
+  trivy: "0.76.2"
+resource_types:
+  - "aws_kms_key"
+vulnerable_fixture: "fixtures/terraform/vulnerable/R-10.tf"
+safe_fixture: "fixtures/terraform/secure/R-10.tf"
+rationale: "Enabling automatic annual key rotation on eligible symmetric KMS CMKs limits key material exposure over time."
+severity_source: "Checkov / Trivy MEDIUM"
+applicability_conditions:
+  - "aws_kms_key is a symmetric AWS KMS key (customer_master_key_spec default SYMMETRIC_DEFAULT) with AWS_KMS origin and enable_key_rotation not true."
+known_false_positives:
+  - "Asymmetric keys, HMAC keys, imported key material (EXTERNAL), or custom key store keys do not support automatic rotation."
+  - "AWS-managed keys are rotated automatically by AWS."
+remediation_pattern: |
+  Set enable_key_rotation = true on eligible symmetric aws_kms_key resources.
+intent_constraints:
+  - "Only recommend automatic rotation when key type and origin are eligible; otherwise report NOT_APPLICABLE or NEEDS_CONTEXT."
+resource_preservation_assertions:
+  - "aws_kms_key resource identity and deletion_window_in_days remain intact."
+regression_tests:
+  - "fixtures/terraform/vulnerable/R-10.tf"
+  - "fixtures/terraform/secure/R-10.tf"
+official_documentation_references:
+  - "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key"
+known_limitations:
+  - "Automatic rotation is unsupported for asymmetric, HMAC, external-material, and custom-key-store KMS keys."
