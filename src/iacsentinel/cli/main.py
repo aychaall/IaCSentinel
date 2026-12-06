@@ -76,7 +76,13 @@ def cmd_run(
     if no_verify:
         cfg.verification_enabled = False
 
-    contract_path = contract or raw.get("intent_contract_path", "contracts/examples/example.intent.yaml")
+    contract_path = contract
+    if not contract_path:
+        repo_contract = Path(path) / "iacsentinel.intent.yaml"
+        if repo_contract.exists():
+            contract_path = str(repo_contract)
+        else:
+            contract_path = raw.get("intent_contract_path", "contracts/examples/example.intent.yaml")
     audit_path = audit_log or raw.get("audit_log_path", "audit_log.jsonl")
 
     try:
@@ -97,6 +103,9 @@ def cmd_run(
         typer.echo(f"Report written to {output}")
     else:
         typer.echo(md)
+
+    audit_ok = audit.verify(audit_path)
+    typer.echo(f"Audit log ({audit_path}): {'VERIFIED OK' if audit_ok else 'INTEGRITY FAILED'}")
 
     if interactive or create_pr:
         passed = [r for r in records if r.final_status == PipelineStatus.CHECKS_PASSED]
