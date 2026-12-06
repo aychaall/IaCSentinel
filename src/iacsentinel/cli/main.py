@@ -12,6 +12,7 @@ from iacsentinel import audit
 from iacsentinel.contracts import IaCSentinelError, PipelineConfig, PipelineStatus
 from iacsentinel.github import prepare_pull_request
 from iacsentinel.orchestration import run_pipeline
+from iacsentinel.orchestration.pipeline import get_last_passed_proposals
 from iacsentinel.reporting import report
 from iacsentinel.scanners import scan
 
@@ -118,6 +119,8 @@ def cmd_run(
                 title="IaCSentinel: Intent-Aware Terraform Security Remediation",
                 body=md,
                 evidence=records,
+                repo_path=path,
+                proposals=get_last_passed_proposals(),
             )
         except IaCSentinelError as exc:
             typer.echo(f"PR delivery error: {exc}", err=True)

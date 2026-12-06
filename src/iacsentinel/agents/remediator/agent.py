@@ -67,9 +67,28 @@ def run_remediator(
             evidence_refs=assessment.evidence_refs,
         )
 
-    # If the model omitted the --- / +++ file headers before @@, prepend them using target_path.
+    # Normalize minor LLM unified-diff formatting slips before deterministic gate() checks:
+    # 1) Prepend missing --- / +++ file headers using target_path.
     if diff_text.startswith("@@ ") and proposal.target_path:
-        diff_text = f"--- a/{proposal.target_path}\n+++ b/{proposal.target_path}\n{diff_text}\n"
-        proposal = proposal.model_copy(update={"unified_diff": diff_text})
+        diff_text = f"--- a/{proposal.target_path}\n+++ b/{proposal.target_path}\n{diff_text}"
+
+    # 2) Inside hunks, if the LLM omitted the leading '+'/' ' prefix on a line, infer from original_snippet.
+    orig_line_set = set(snippet.splitlines())
+    norm_lines: list[str] = []
+    in_hunk = False
+    for ln in diff_text.splitlines():
+        if ln.startswith(("--- ", "+++ ")):
+            in_hunk = False
+            norm_lines.append(ln)
+        elif ln.startswith("@@ "):
+            in_hunk = True
+            norm_lines.append(ln)
+        elif in_hunk and not ln.startswith((" ", "+", "-", "\\")):
+            norm_lines.append(f" {ln}" if ln in orig_line_set else f"+{ln}")
+        else:
+            norm_lines.append(ln)
+
+    diff_text = "\n".join(norm_lines) + "\n"
+    proposal = proposal.model_copy(update={"unified_diff": diff_text})
 
     return proposal

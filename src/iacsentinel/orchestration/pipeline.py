@@ -39,6 +39,12 @@ from iacsentinel.scanners import scan
 from iacsentinel.verification import sanitize_feedback, verify
 
 DEFAULT_CONTRACT_PATH = "contracts/examples/example.intent.yaml"
+_LAST_PASSED_PROPOSALS: list[PatchProposal] = []
+
+
+def get_last_passed_proposals() -> list[PatchProposal]:
+    """Return the PatchProposal objects that reached CHECKS_PASSED in the last run_pipeline() call."""
+    return list(_LAST_PASSED_PROPOSALS)
 
 
 class FindingGraphState(TypedDict, total=False):
@@ -366,6 +372,7 @@ def run_pipeline(
 ) -> list[EvidenceRecord]:
     """Execute end-to-end multi-agent workflow over all findings, returning one EvidenceRecord per finding."""
     execution_id = str(uuid4())
+    _LAST_PASSED_PROPOSALS.clear()
     configure_llm(model_id=config.model_id, timeout_seconds=config.timeout_seconds)
 
     if audit_log_path:
@@ -473,6 +480,9 @@ def run_pipeline(
             final_state = _FINDING_GRAPH.invoke(initial_state)
             proposal = final_state.get("proposal")
             proposal_hash = _hash_obj(proposal.model_dump()) if proposal else None
+            status = final_state.get("final_status", PipelineStatus.NOT_RUN)
+            if status == PipelineStatus.CHECKS_PASSED and proposal is not None:
+                _LAST_PASSED_PROPOSALS.append(proposal)
 
             evidence_records.append(
                 EvidenceRecord(
@@ -484,7 +494,7 @@ def run_pipeline(
                     proposal_hash=proposal_hash,
                     review=final_state.get("review"),
                     verification=final_state.get("verification"),
-                    final_status=final_state.get("final_status", PipelineStatus.NOT_RUN),
+                    final_status=status,
                     abstentions=final_state.get("abstentions", []),
                 )
             )
