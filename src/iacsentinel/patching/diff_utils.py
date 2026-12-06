@@ -113,6 +113,22 @@ def apply_unified_diff(original_text: str, diff_text: str) -> str:
             raise PatchValidationError(
                 f"Hunk start line {hunk.old_start} out of bounds for file with {len(orig_lines)} lines"
             )
+
+        # Allow small line-number offset (+/-10 lines) if all context/removed lines match verbatim.
+        expected_orig = [ln[1:] for ln in hunk.lines if ln[0] in (" ", "-")]
+        if expected_orig:
+            def _matches_at(pos: int) -> bool:
+                return pos >= cursor and pos + len(expected_orig) <= len(orig_lines) and orig_lines[pos : pos + len(expected_orig)] == expected_orig
+
+            if not _matches_at(target_idx):
+                for delta in range(1, 11):
+                    if _matches_at(target_idx + delta):
+                        target_idx = target_idx + delta
+                        break
+                    if _matches_at(target_idx - delta):
+                        target_idx = target_idx - delta
+                        break
+
         result.extend(orig_lines[cursor:target_idx])
         cursor = target_idx
 
