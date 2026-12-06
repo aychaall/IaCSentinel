@@ -65,13 +65,12 @@ def cmd_run(
     output: str | None = typer.Option(None, "--output", "-o", help="Markdown report output path"),
     scan_only: bool = typer.Option(False, "--scan-only", help="Run scanners only without LLM remediation"),
     no_verify: bool = typer.Option(False, "--no-verify", help="Disable isolated verification step"),
-    interactive: bool = typer.Option(False, "--interactive", help="Prompt for human-in-the-loop review after verification"),
-    create_pr: bool = typer.Option(False, "--create-pr", help="Create a GitHub PR after human approval (requires all CHECKS_PASSED)"),
+    create_pr: bool = typer.Option(False, "--create-pr", help="Create a GitHub PR with the evidence report when checks pass (human merges on GitHub)"),
     repo: str | None = typer.Option(None, "--repo", help="GitHub repository (owner/name) for PR delivery"),
     branch: str = typer.Option("iacsentinel/remediation", "--branch", help="Target branch name for PR delivery"),
     base_branch: str = typer.Option("main", "--base-branch", help="Base branch for PR delivery"),
 ) -> None:
-    """Run the end-to-end IaCSentinel pipeline with optional human-in-the-loop review and PR delivery."""
+    """Run the end-to-end IaCSentinel pipeline and optionally open a PR for human review on GitHub."""
     cfg, raw = _load_config(config)
     if no_verify:
         cfg.verification_enabled = False
@@ -107,44 +106,27 @@ def cmd_run(
     audit_ok = audit.verify(audit_path)
     typer.echo(f"Audit log ({audit_path}): {'VERIFIED OK' if audit_ok else 'INTEGRITY FAILED'}")
 
-    if interactive or create_pr:
-        passed = [r for r in records if r.final_status == PipelineStatus.CHECKS_PASSED]
-        if not passed:
-            typer.echo("No findings reached CHECKS_PASSED; human approval / PR delivery skipped.")
-            return
+    if create_pr or repo:
+        if not repo:
+            typer.echo("Error: --repo <owner/name> is required when --create-pr is set.", err=True)
+            raise typer.Exit(code=1)
+        try:
+            pr_res = prepare_pull_request(
+                repo=repo,
+                branch_name=branch,
+                base_branch=base_branch,
+                title="IaCSentinel: Intent-Aware Terraform Security Remediation",
+                body=md,
+                evidence=records,
+            )
+        except IaCSentinelError as exc:
+            typer.echo(f"PR delivery error: {exc}", err=True)
+            raise typer.Exit(code=1) from exc
 
-        approved = typer.confirm(
-            f"Human-in-the-loop review: {len(passed)}/{len(records)} finding(s) reached CHECKS_PASSED. "
-            "Approve verified remediation?",
-            default=False,
-        )
-        if not approved:
-            typer.echo("Human reviewer declined delivery. No branch or PR was created.")
-            return
-
-        typer.echo("Human reviewer approved verified remediation.")
-        if create_pr:
-            if not repo:
-                typer.echo("Error: --repo <owner/name> is required when --create-pr is set.", err=True)
-                raise typer.Exit(code=1)
-            try:
-                pr_res = prepare_pull_request(
-                    repo=repo,
-                    branch_name=branch,
-                    base_branch=base_branch,
-                    title="IaCSentinel: Intent-Aware Terraform Security Remediation",
-                    body=md,
-                    evidence=records,
-                )
-            except IaCSentinelError as exc:
-                typer.echo(f"PR delivery error: {exc}", err=True)
-                raise typer.Exit(code=1) from exc
-
-            if pr_res.created:
-                typer.echo(f"Pull request created for human merge: {pr_res.pr_url}")
-            else:
-                typer.echo(f"PR creation blocked: {pr_res.reason}", err=True)
-                raise typer.Exit(code=1)
+        if pr_res.created:
+            typer.echo(f"Pull request created for human review/merge: {pr_res.pr_url}")
+        else:
+            typer.echo(f"PR creation blocked: {pr_res.reason}")
 
 
 @app.command("verify-audit")

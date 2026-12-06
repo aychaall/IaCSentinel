@@ -2,18 +2,16 @@
 .SYNOPSIS
     One-command launcher for IaCSentinel.
 .EXAMPLE
-    .\iacsentinel.ps1 fixtures\terraform\vulnerable\R-01.tf
-    .\iacsentinel.ps1 C:\path\to\my-tf-repo -Interactive
-    .\iacsentinel.ps1 C:\path\to\my-tf-repo -Interactive -CreatePR -Repo owner/name
+    .\iacsentinel.ps1 C:\path\to\my-tf-repo
+    .\iacsentinel.ps1 C:\path\to\my-tf-repo -Repo owner/name
+    .\iacsentinel.ps1 C:\path\to\my-tf-repo -ScanOnly
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
     [string]$RepoPath,
 
-    [switch]$ScanOnly,
-    [switch]$Interactive,
-    [switch]$CreatePR,
     [string]$Repo = "",
+    [switch]$ScanOnly,
     [string]$OutputDir = ".iacsentinel_out"
 )
 
@@ -49,11 +47,7 @@ $ArgsList = @(
     "--audit-log", $AuditPath
 )
 if ($ScanOnly) { $ArgsList += "--scan-only" }
-if ($Interactive) { $ArgsList += "--interactive" }
-if ($CreatePR) {
-    $ArgsList += "--create-pr"
-    if ($Repo) { $ArgsList += @("--repo", $Repo) }
-}
+if ($Repo) { $ArgsList += @("--create-pr", "--repo", $Repo) }
 
 & $Python @ArgsList
 $ExitCode = $LASTEXITCODE

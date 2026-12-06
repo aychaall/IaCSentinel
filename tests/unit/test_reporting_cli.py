@@ -84,7 +84,7 @@ def test_cli_verify_audit_command(tmp_path):
     assert "verified OK" in res.stdout
 
 
-def test_cli_human_in_the_loop_approve_and_create_pr(tmp_path):
+def test_cli_auto_creates_pr_with_report_body_for_human_review(tmp_path):
     passed_record = EvidenceRecord(
         execution_id="exec-hitl",
         finding_id="f-1",
@@ -105,22 +105,11 @@ def test_cli_human_in_the_loop_approve_and_create_pr(tmp_path):
         patch("iacsentinel.cli.main.run_pipeline", return_value=[passed_record]),
         patch("iacsentinel.cli.main.prepare_pull_request", return_value=pr_result) as mock_pr,
     ):
-        # Decline human approval -> PR must NOT be created
-        declined = runner.invoke(
+        res = runner.invoke(
             app,
-            ["run", str(tmp_path), "--interactive", "--create-pr", "--repo", "owner/repo"],
-            input="n\n",
+            ["run", str(tmp_path), "--repo", "owner/repo"],
         )
-        assert declined.exit_code == 0
-        assert "Human reviewer declined delivery" in declined.stdout
-        mock_pr.assert_not_called()
-
-        # Approve human review -> PR IS created
-        approved = runner.invoke(
-            app,
-            ["run", str(tmp_path), "--interactive", "--create-pr", "--repo", "owner/repo"],
-            input="y\n",
-        )
-        assert approved.exit_code == 0
-        assert "Pull request created for human merge: https://github.com/owner/repo/pull/42" in approved.stdout
+        assert res.exit_code == 0
+        assert "Pull request created for human review/merge: https://github.com/owner/repo/pull/42" in res.stdout
         mock_pr.assert_called_once()
+        assert "# IaCSentinel Remediation Evidence Report" in mock_pr.call_args.kwargs["body"]
