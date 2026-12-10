@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "demo_bucket" {
-  bucket = "iacsentinel-demo-bucket-r01"
+  bucket = "iacguard-demo-bucket-r01"
 }
 
 resource "aws_s3_bucket_public_access_block" "demo_bucket" {

@@ -1,5 +1,5 @@
 contract_version: "1.0"
-project: "iacsentinel-demo"
+project: "iacguard-demo"
 
 security_requirements:
   aws_s3_bucket:

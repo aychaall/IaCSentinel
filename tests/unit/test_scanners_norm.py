@@ -1,8 +1,8 @@
 import pytest
 
-from iacsentinel.contracts import ScannerError
-from iacsentinel.normalization import deduplicate_findings, normalize_checkov, normalize_trivy
-from iacsentinel.scanners import scan
+from iacguard.contracts import ScannerError
+from iacguard.normalization import deduplicate_findings, normalize_checkov, normalize_trivy
+from iacguard.scanners import scan
 
 
 def test_normalize_checkov_and_trivy_and_deduplicate():

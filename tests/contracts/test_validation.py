@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.iacsentinel.contracts import (
+from src.iacguard.contracts import (
     Finding,
     PipelineConfig,
     ResourceContext,
@@ -92,7 +92,7 @@ def test_security_assessment_rejects_invalid_applicability():
 
 
 def test_patch_proposal_rejects_missing_unified_diff():
-    from src.iacsentinel.contracts import PatchProposal
+    from src.iacguard.contracts import PatchProposal
 
     with pytest.raises(ValidationError):
         PatchProposal(
@@ -107,7 +107,7 @@ def test_patch_proposal_rejects_missing_unified_diff():
 
 
 def test_verification_report_rejects_invalid_check_result(sample_finding):
-    from src.iacsentinel.contracts import VerificationReport, PipelineStatus
+    from src.iacguard.contracts import VerificationReport, PipelineStatus
 
     with pytest.raises(ValidationError):
         VerificationReport(
@@ -123,7 +123,7 @@ def test_verification_report_rejects_invalid_check_result(sample_finding):
 
 def test_audit_event_rejects_missing_event_hash():
     from datetime import datetime, timezone
-    from src.iacsentinel.contracts import AuditEvent, AuditEventType
+    from src.iacguard.contracts import AuditEvent, AuditEventType
 
     with pytest.raises(ValidationError):
         AuditEvent(
@@ -138,7 +138,7 @@ def test_audit_event_rejects_missing_event_hash():
 
 
 def test_rule_recipe_rejects_missing_scanner_ids():
-    from src.iacsentinel.contracts import RuleRecipe
+    from src.iacguard.contracts import RuleRecipe
 
     with pytest.raises(ValidationError):
         RuleRecipe(

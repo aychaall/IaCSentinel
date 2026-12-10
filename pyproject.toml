@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "iacsentinel"
+name = "iacguard"
 version = "0.1.0"
 description = "Intent-Aware, Governed Multi-Agent DevSecOps System for Terraform Security Remediation"
 readme = "README.md"
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-iacsentinel = "iacsentinel.cli.main:app"
+iacguard = "iacguard.cli.main:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]

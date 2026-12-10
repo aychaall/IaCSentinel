@@ -1,4 +1,4 @@
-# IaCSentinel
+# IaCGuard
 
 Intent-aware, governed multi-agent security remediation for Terraform (AWS). It scans Terraform code with Checkov and Trivy, validates proposed fixes against an `IntentContract` and deterministic patch gate, verifies changes in isolation, and writes a tamper-evident audit log and report.
 
@@ -24,9 +24,9 @@ pip install -e .
 ### PowerShell launcher
 
 ```powershell
-.\iacsentinel.ps1 path\to\terraform-repo
-.\iacsentinel.ps1 path\to\terraform-repo -ScanOnly
-.\iacsentinel.ps1 path\to\terraform-repo -Repo owner/name
+.\iacguard.ps1 path\to\terraform-repo
+.\iacguard.ps1 path\to\terraform-repo -ScanOnly
+.\iacguard.ps1 path\to\terraform-repo -Repo owner/name
 ```
 
 ### CLI commands
@@ -34,25 +34,25 @@ pip install -e .
 Scan a file or directory:
 
 ```powershell
-iacsentinel scan path\to\terraform-repo
+iacguard scan path\to\terraform-repo
 ```
 
 Run the full remediation and verification pipeline:
 
 ```powershell
-iacsentinel run path\to\terraform-repo --contract contracts\examples\example.intent.yaml
+iacguard run path\to\terraform-repo --contract contracts\examples\example.intent.yaml
 ```
 
 Verify an audit log:
 
 ```powershell
-iacsentinel verify-audit audit_log.jsonl
+iacguard verify-audit audit_log.jsonl
 ```
 
 Run the ground-truth benchmark:
 
 ```powershell
-iacsentinel benchmark --split held_out --tools trivy
+iacguard benchmark --split held_out --tools trivy
 ```
 
 ## Tests

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.iacsentinel.contracts import (
+from src.iacguard.contracts import (
     Applicability,
     Finding,
     IntentContract,
@@ -43,7 +43,7 @@ def sample_finding():
 def sample_intent_contract():
     return IntentContract(
         contract_version="1.0",
-        project="iacsentinel-test",
+        project="iacguard-test",
         security_requirements={
             "aws_s3_bucket": {
                 "encryption": {

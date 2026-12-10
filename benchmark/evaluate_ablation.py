@@ -10,12 +10,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from iacsentinel.contracts import EvidenceRecord, PatchProposal, PipelineConfig, PipelineStatus
-from iacsentinel.ingestion import extract_resource_context, get_recipe, load_contract
-from iacsentinel.llm import get_call_metrics, llm_call, reset_call_metrics
-from iacsentinel.orchestration import run_pipeline
-from iacsentinel.redaction import redact
-from iacsentinel.scanners import scan
+from iacguard.contracts import EvidenceRecord, PatchProposal, PipelineConfig, PipelineStatus
+from iacguard.ingestion import extract_resource_context, get_recipe, load_contract
+from iacguard.llm import get_call_metrics, llm_call, reset_call_metrics
+from iacguard.orchestration import run_pipeline
+from iacguard.redaction import redact
+from iacguard.scanners import scan
 
 
 @dataclass

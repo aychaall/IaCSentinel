@@ -1,7 +1,7 @@
 import pytest
 
-from src.iacsentinel.contracts import (
-    IaCSentinelError,
+from src.iacguard.contracts import (
+    IaCGuardError,
     ScannerError,
     ContractValidationError,
     UnsupportedRuleError,
@@ -24,7 +24,7 @@ def test_all_custom_exceptions_inherit_from_base():
     ]
 
     for exception_class in exception_classes:
-        assert issubclass(exception_class, IaCSentinelError)
+        assert issubclass(exception_class, IaCGuardError)
 
 
 @pytest.mark.parametrize(
@@ -40,5 +40,5 @@ def test_all_custom_exceptions_inherit_from_base():
     ],
 )
 def test_custom_exceptions_can_be_raised(exception_class):
-    with pytest.raises(IaCSentinelError):
+    with pytest.raises(IaCGuardError):
         raise exception_class("Test error")

@@ -4,5 +4,5 @@
 # flag only when the Intent Contract requires SSE-KMS or a specific key policy.
 
 resource "aws_s3_bucket" "edge_default_encryption" {
-  bucket = "iacsentinel-edge-default-encryption"
+  bucket = "iacguard-edge-default-encryption"
 }

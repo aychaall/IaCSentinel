@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from benchmark.evaluate_ablation import run_ablation
-from iacsentinel.contracts import Finding
+from iacguard.contracts import Finding
 
 
 def test_run_ablation_produces_all_four_configs(tmp_path):
@@ -70,12 +70,12 @@ def test_run_ablation_produces_all_four_configs(tmp_path):
     out_dir = tmp_path / "ablation_out"
     with (
         patch("benchmark.evaluate_ablation.scan", return_value=[finding]),
-        patch("iacsentinel.orchestration.pipeline.scan", return_value=[finding]),
-        patch("iacsentinel.verification.verifier.scan", return_value=[]),
+        patch("iacguard.orchestration.pipeline.scan", return_value=[finding]),
+        patch("iacguard.verification.verifier.scan", return_value=[]),
         patch("benchmark.evaluate_ablation.llm_call", return_value=proposal_out),
-        patch("iacsentinel.agents.analyst.agent.llm_call", return_value=analyst_out),
-        patch("iacsentinel.agents.remediator.agent.llm_call", return_value=proposal_out),
-        patch("iacsentinel.agents.reviewer.agent.llm_call", return_value=reviewer_out),
+        patch("iacguard.agents.analyst.agent.llm_call", return_value=analyst_out),
+        patch("iacguard.agents.remediator.agent.llm_call", return_value=proposal_out),
+        patch("iacguard.agents.reviewer.agent.llm_call", return_value=reviewer_out),
     ):
         res = run_ablation(str(tmp_path), output_dir=str(out_dir))
 

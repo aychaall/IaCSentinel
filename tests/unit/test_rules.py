@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from iacsentinel.contracts import RuleRecipe, UnsupportedRuleError
-from iacsentinel.ingestion import clear_recipe_cache, get_recipe, list_recipes, resolve_rule_key
+from iacguard.contracts import RuleRecipe, UnsupportedRuleError
+from iacguard.ingestion import clear_recipe_cache, get_recipe, list_recipes, resolve_rule_key
 
 
 def setup_function():

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from src.iacsentinel.contracts import (
+from src.iacguard.contracts import (
     Abstention,
     AuditEvent,
     AuditEventType,

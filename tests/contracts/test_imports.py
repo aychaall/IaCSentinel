@@ -2,7 +2,7 @@ import importlib
 import sys
 import pytest
 
-import src.iacsentinel.contracts as contracts
+import src.iacguard.contracts as contracts
 
 
 def test_public_all_exports_present():
@@ -25,7 +25,7 @@ def test_public_all_exports_present():
         "EvidenceRecord",
         "AuditEvent",
         "Abstention",
-        "IaCSentinelError",
+        "IaCGuardError",
         "ScannerError",
         "ContractValidationError",
         "UnsupportedRuleError",
@@ -42,16 +42,16 @@ def test_public_all_exports_present():
 
 def test_no_circular_imports_in_contracts():
     modules_to_test = [
-        "src.iacsentinel.contracts.enums",
-        "src.iacsentinel.contracts.exceptions",
-        "src.iacsentinel.contracts.models",
-        "src.iacsentinel.contracts",
+        "src.iacguard.contracts.enums",
+        "src.iacguard.contracts.exceptions",
+        "src.iacguard.contracts.models",
+        "src.iacguard.contracts",
     ]
     for mod_name in modules_to_test:
         if mod_name in sys.modules:
             del sys.modules[mod_name]
 
-    mod = importlib.import_module("src.iacsentinel.contracts")
+    mod = importlib.import_module("src.iacguard.contracts")
     assert hasattr(mod, "Finding")
     assert hasattr(mod, "PipelineStatus")
-    assert hasattr(mod, "IaCSentinelError")
+    assert hasattr(mod, "IaCGuardError")

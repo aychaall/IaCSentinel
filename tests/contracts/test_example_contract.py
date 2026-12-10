@@ -3,7 +3,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from src.iacsentinel.contracts import IntentContract
+from src.iacguard.contracts import IntentContract
 
 
 def test_example_intent_contract_loads_and_validates():
@@ -17,7 +17,7 @@ def test_example_intent_contract_loads_and_validates():
     contract = IntentContract.model_validate(data)
 
     assert contract.contract_version == "1.0"
-    assert contract.project == "iacsentinel-demo"
+    assert contract.project == "iacguard-demo"
     assert "aws_s3_bucket" in contract.security_requirements
     assert contract.operational_constraints["preserve_resource_identity"] is True
     assert contract.change_constraints["require_minimal_patch"] is True
@@ -26,7 +26,7 @@ def test_example_intent_contract_loads_and_validates():
 
 def test_example_intent_contract_fixture(example_intent_contract):
     assert example_intent_contract.contract_version == "1.0"
-    assert example_intent_contract.project == "iacsentinel-demo"
+    assert example_intent_contract.project == "iacguard-demo"
 
 
 def test_example_intent_contract_safety_constraints_preserved(example_intent_contract):

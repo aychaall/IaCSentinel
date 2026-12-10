@@ -2,9 +2,9 @@ from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-from iacsentinel import audit
-from iacsentinel.cli import app
-from iacsentinel.contracts import (
+from iacguard import audit
+from iacguard.cli import app
+from iacguard.contracts import (
     Abstention,
     AuditEventType,
     CheckResult,
@@ -14,8 +14,8 @@ from iacsentinel.contracts import (
     ReviewVerdict,
     VerificationReport,
 )
-from iacsentinel.github import PRDeliveryResult
-from iacsentinel.reporting import report
+from iacguard.github import PRDeliveryResult
+from iacguard.reporting import report
 
 runner = CliRunner()
 
@@ -57,7 +57,7 @@ def test_markdown_report_renders_all_sections_and_redacts():
             final_status=PipelineStatus.NEEDS_CONTEXT,
             abstentions=[
                 Abstention(
-                    reason="Missing CIDR IAC_SENTINEL_CANARY_999",
+                    reason="Missing CIDR IAC_GUARD_CANARY_999",
                     missing_information=["approved_cidr_ranges"],
                     evidence_refs=["f-2"],
                 )
@@ -65,10 +65,10 @@ def test_markdown_report_renders_all_sections_and_redacts():
         ),
     ]
     md = report(records)
-    assert "# IaCSentinel Remediation Evidence Report" in md
+    assert "# IaCGuard Remediation Evidence Report" in md
     assert "`CHECKS_PASSED`" in md
     assert "`NEEDS_CONTEXT`" in md
-    assert "IAC_SENTINEL_CANARY_999" not in md
+    assert "IAC_GUARD_CANARY_999" not in md
     assert "[REDACTED:CANARY]" in md
 
 
@@ -94,14 +94,14 @@ def test_cli_auto_creates_pr_with_report_body_for_human_review(tmp_path):
     )
     pr_result = PRDeliveryResult(
         created=True,
-        branch_name="iacsentinel/remediation",
+        branch_name="iacguard/remediation",
         pr_url="https://github.com/owner/repo/pull/42",
         reason="Created",
     )
 
     with (
-        patch("iacsentinel.cli.main.run_pipeline", return_value=[passed_record]),
-        patch("iacsentinel.cli.main.prepare_pull_request", return_value=pr_result) as mock_pr,
+        patch("iacguard.cli.main.run_pipeline", return_value=[passed_record]),
+        patch("iacguard.cli.main.prepare_pull_request", return_value=pr_result) as mock_pr,
     ):
         res = runner.invoke(
             app,
@@ -110,4 +110,4 @@ def test_cli_auto_creates_pr_with_report_body_for_human_review(tmp_path):
         assert res.exit_code == 0
         assert "Pull request created for human review/merge: https://github.com/owner/repo/pull/42" in res.stdout
         mock_pr.assert_called_once()
-        assert "# IaCSentinel Remediation Evidence Report" in mock_pr.call_args.kwargs["body"]
+        assert "# IaCGuard Remediation Evidence Report" in mock_pr.call_args.kwargs["body"]

@@ -1,15 +1,15 @@
 import pytest
 
-from iacsentinel.contracts import ContractValidationError, Finding, IntentContract, ResourceContext
-from iacsentinel.ingestion import discover_tf_files, extract_resource_context, get_recipe, load_contract
-from iacsentinel.policy import evaluate_policy
+from iacguard.contracts import ContractValidationError, Finding, IntentContract, ResourceContext
+from iacguard.ingestion import discover_tf_files, extract_resource_context, get_recipe, load_contract
+from iacguard.policy import evaluate_policy
 
 
 def test_load_example_intent_contract():
     contract = load_contract("contracts/examples/example.intent.yaml")
     assert isinstance(contract, IntentContract)
     assert contract.contract_version == "1.0"
-    assert contract.project == "iacsentinel-demo"
+    assert contract.project == "iacguard-demo"
 
 
 def test_load_contract_missing_file():

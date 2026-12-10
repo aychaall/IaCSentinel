@@ -1,7 +1,7 @@
 import json
 
-from iacsentinel import audit
-from iacsentinel.contracts import AuditEventType
+from iacguard import audit
+from iacguard.contracts import AuditEventType
 
 
 def test_audit_chain_valid_and_detects_tampering(tmp_path):

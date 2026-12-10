@@ -4,10 +4,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from iacsentinel.agents.analyst import run_analyst
-from iacsentinel.agents.remediator import run_remediator
-from iacsentinel.agents.reviewer import run_reviewer
-from iacsentinel.contracts import (
+from iacguard.agents.analyst import run_analyst
+from iacguard.agents.remediator import run_remediator
+from iacguard.agents.reviewer import run_reviewer
+from iacguard.contracts import (
     Abstention,
     Applicability,
     Finding,
@@ -17,8 +17,8 @@ from iacsentinel.contracts import (
     ReviewVerdict,
     SecurityAssessment,
 )
-from iacsentinel.ingestion import extract_resource_context, get_recipe, load_contract
-from iacsentinel.llm import get_last_outbound_payload, llm_call
+from iacguard.ingestion import extract_resource_context, get_recipe, load_contract
+from iacguard.llm import get_last_outbound_payload, llm_call
 
 
 def _mock_ollama_response(content_dict: dict):
@@ -45,26 +45,26 @@ def test_llm_call_redacts_canary_before_sending():
             "recommendation": "Add block",
         }
     )
-    with patch("iacsentinel.llm.client.requests.post", return_value=mock_resp):
+    with patch("iacguard.llm.client.requests.post", return_value=mock_resp):
         result = llm_call(
             role="analyst",
             system="sys",
-            payload={"secret": "IAC_SENTINEL_CANARY_XYZ"},
+            payload={"secret": "IAC_GUARD_CANARY_XYZ"},
             schema=SecurityAssessment,
         )
     assert result["finding_id"] == "f-1"
     outbound = get_last_outbound_payload()
     assert outbound is not None
-    assert "IAC_SENTINEL_CANARY_XYZ" not in json.dumps(outbound)
+    assert "IAC_GUARD_CANARY_XYZ" not in json.dumps(outbound)
 
 
 def test_llm_call_raises_model_call_error_on_timeout_and_invalid_schema():
-    with patch("iacsentinel.llm.client.requests.post", side_effect=requests.Timeout("timed out")):
+    with patch("iacguard.llm.client.requests.post", side_effect=requests.Timeout("timed out")):
         with pytest.raises(ModelCallError):
             llm_call("analyst", "sys", {"a": 1}, SecurityAssessment)
 
     bad_resp = _mock_ollama_response({"bad_field": "missing_required"})
-    with patch("iacsentinel.llm.client.requests.post", return_value=bad_resp):
+    with patch("iacguard.llm.client.requests.post", return_value=bad_resp):
         with pytest.raises(ModelCallError):
             llm_call("analyst", "sys", {"a": 1}, SecurityAssessment)
 
@@ -115,16 +115,16 @@ def test_agents_end_to_end_with_mocked_llm():
         "missing_information": [],
     }
 
-    with patch("iacsentinel.agents.analyst.agent.llm_call", return_value=analyst_out):
+    with patch("iacguard.agents.analyst.agent.llm_call", return_value=analyst_out):
         assessment = run_analyst(finding, ctx, recipe, contract)
     assert isinstance(assessment, SecurityAssessment)
     assert assessment.applicability == Applicability.APPLICABLE
 
-    with patch("iacsentinel.agents.remediator.agent.llm_call", return_value=remediator_out):
+    with patch("iacguard.agents.remediator.agent.llm_call", return_value=remediator_out):
         proposal = run_remediator(assessment, ctx.code_snippet, recipe, contract)
     assert isinstance(proposal, PatchProposal)
 
-    with patch("iacsentinel.agents.reviewer.agent.llm_call", return_value=reviewer_out):
+    with patch("iacguard.agents.reviewer.agent.llm_call", return_value=reviewer_out):
         decision = run_reviewer(ctx.code_snippet, finding, assessment, contract, proposal, recipe)
     assert isinstance(decision, ReviewDecision)
     assert decision.verdict == ReviewVerdict.APPROVED

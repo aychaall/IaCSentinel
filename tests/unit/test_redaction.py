@@ -1,10 +1,10 @@
-from iacsentinel.redaction import redact, redact_payload
+from iacguard.redaction import redact, redact_payload
 
 
 def test_redact_canary_tokens():
-    text = "description = \"IAC_SENTINEL_CANARY_998877\""
+    text = "description = \"IAC_GUARD_CANARY_998877\""
     out = redact(text)
-    assert "IAC_SENTINEL_CANARY_998877" not in out
+    assert "IAC_GUARD_CANARY_998877" not in out
     assert "[REDACTED:CANARY]" in out
 
 
@@ -37,9 +37,9 @@ def test_redact_private_key_and_github_token():
 def test_redact_payload_recursive():
     payload = {
         "snippet": "password = 'mySecretValue99'",
-        "nested": ["IAC_SENTINEL_CANARY_ABC", 42],
+        "nested": ["IAC_GUARD_CANARY_ABC", 42],
     }
     sanitized = redact_payload(payload)
     assert "mySecretValue99" not in sanitized["snippet"]
-    assert "IAC_SENTINEL_CANARY_ABC" not in sanitized["nested"][0]
+    assert "IAC_GUARD_CANARY_ABC" not in sanitized["nested"][0]
     assert sanitized["nested"][1] == 42

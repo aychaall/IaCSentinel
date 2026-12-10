@@ -240,7 +240,7 @@ def build_all(
     seen_hashes: set[str] = set()
     sources_metadata: list[dict[str, Any]] = []
 
-    with tempfile.TemporaryDirectory(prefix="iacsentinel_harvest_") as tmp_str:
+    with tempfile.TemporaryDirectory(prefix="iacguard_harvest_") as tmp_str:
         tmp = Path(tmp_str)
 
         if include_github:
@@ -322,7 +322,7 @@ def build_all(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build IaCSentinel benchmark dataset.")
+    parser = argparse.ArgumentParser(description="Build IaCGuard benchmark dataset.")
     parser.add_argument(
         "--bench-dir",
         type=Path,

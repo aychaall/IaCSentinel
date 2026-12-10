@@ -1,6 +1,6 @@
-from iacsentinel.contracts import CheckResult, PatchProposal, PipelineStatus
-from iacsentinel.ingestion import load_contract
-from iacsentinel.patching import gate
+from iacguard.contracts import CheckResult, PatchProposal, PipelineStatus
+from iacguard.ingestion import load_contract
+from iacguard.patching import gate
 
 
 def _setup_repo(tmp_path):

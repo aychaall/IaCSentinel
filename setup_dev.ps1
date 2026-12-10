@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Automated developer environment setup for IaCSentinel (Windows PowerShell).
+    Automated developer environment setup for IaCGuard (Windows PowerShell).
 .DESCRIPTION
     Sets up Python .venv, installs requirements.txt and Checkov, checks or downloads
     Terraform CLI, Trivy, Gitleaks, and Ollama into .tools/bin (without admin rights),

@@ -1,17 +1,17 @@
 from unittest.mock import patch
 
-from iacsentinel import audit
-from iacsentinel.contracts import Finding, PipelineConfig, PipelineStatus
-from iacsentinel.github import prepare_pull_request
-from iacsentinel.orchestration import run_pipeline
-from iacsentinel.reporting import report
+from iacguard import audit
+from iacguard.contracts import Finding, PipelineConfig, PipelineStatus
+from iacguard.github import prepare_pull_request
+from iacguard.orchestration import run_pipeline
+from iacguard.reporting import report
 
 
 def _vulnerable_s3_repo(tmp_path):
     tf = tmp_path / "main.tf"
     tf.write_text(
         'resource "aws_s3_bucket" "demo_bucket" {\n'
-        '  bucket = "iacsentinel-demo-bucket"\n'
+        '  bucket = "iacguard-demo-bucket"\n'
         "}\n",
         encoding="utf-8",
     )
@@ -40,7 +40,7 @@ def test_pipeline_success_case_and_audit_chain(tmp_path):
         "+++ b/main.tf\n"
         "@@ -1,3 +1,10 @@\n"
         ' resource "aws_s3_bucket" "demo_bucket" {\n'
-        '   bucket = "iacsentinel-demo-bucket"\n'
+        '   bucket = "iacguard-demo-bucket"\n'
         " }\n"
         "+\n"
         '+resource "aws_s3_bucket_public_access_block" "demo_bucket" {\n'
@@ -84,11 +84,11 @@ def test_pipeline_success_case_and_audit_chain(tmp_path):
     cfg = PipelineConfig(model_id="qwen2.5-coder:7b", scanner_tools=["checkov"])
 
     with (
-        patch("iacsentinel.orchestration.pipeline.scan", return_value=[finding]),
-        patch("iacsentinel.verification.verifier.scan", return_value=[]),
-        patch("iacsentinel.agents.analyst.agent.llm_call", return_value=analyst_out),
-        patch("iacsentinel.agents.remediator.agent.llm_call", return_value=remediator_out),
-        patch("iacsentinel.agents.reviewer.agent.llm_call", return_value=reviewer_out),
+        patch("iacguard.orchestration.pipeline.scan", return_value=[finding]),
+        patch("iacguard.verification.verifier.scan", return_value=[]),
+        patch("iacguard.agents.analyst.agent.llm_call", return_value=analyst_out),
+        patch("iacguard.agents.remediator.agent.llm_call", return_value=remediator_out),
+        patch("iacguard.agents.reviewer.agent.llm_call", return_value=reviewer_out),
     ):
         records = run_pipeline(
             path=str(tmp_path),
@@ -126,7 +126,7 @@ def test_pipeline_bounded_retry_stops_at_max_and_blocks_pr(tmp_path):
         "+++ b/main.tf\n"
         "@@ -1,3 +1,1 @@\n"
         '-resource "aws_s3_bucket" "demo_bucket" {\n'
-        '-  bucket = "iacsentinel-demo-bucket"\n'
+        '-  bucket = "iacguard-demo-bucket"\n'
         '-}\n'
         "+# deleted\n"
     )
@@ -154,9 +154,9 @@ def test_pipeline_bounded_retry_stops_at_max_and_blocks_pr(tmp_path):
     cfg = PipelineConfig(model_id="qwen2.5-coder:7b", scanner_tools=["checkov"], max_revision_attempts=2)
 
     with (
-        patch("iacsentinel.orchestration.pipeline.scan", return_value=[finding]),
-        patch("iacsentinel.agents.analyst.agent.llm_call", return_value=analyst_out),
-        patch("iacsentinel.agents.remediator.agent.llm_call", return_value=remediator_out),
+        patch("iacguard.orchestration.pipeline.scan", return_value=[finding]),
+        patch("iacguard.agents.analyst.agent.llm_call", return_value=analyst_out),
+        patch("iacguard.agents.remediator.agent.llm_call", return_value=remediator_out),
     ):
         records = run_pipeline(
             path=str(tmp_path),
@@ -196,7 +196,7 @@ def test_pipeline_scan_only_mode(tmp_path):
         scanner_version="0.76.2",
     )
     cfg = PipelineConfig(model_id="qwen2.5-coder:7b", scanner_tools=["trivy"])
-    with patch("iacsentinel.orchestration.pipeline.scan", return_value=[finding]):
+    with patch("iacguard.orchestration.pipeline.scan", return_value=[finding]):
         records = run_pipeline(
             path=str(tmp_path),
             config=cfg,

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import pytest
 
-from src.iacsentinel.contracts import (
+from src.iacguard.contracts import (
     Abstention,
     Finding,
     PatchProposal,

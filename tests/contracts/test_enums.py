@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.iacsentinel.contracts import (
+from src.iacguard.contracts import (
     Applicability,
     AuditEventType,
     CheckResult,
@@ -92,7 +92,7 @@ def test_review_decision_rejects_invalid_verdict():
 
 def test_enums_json_serialization():
     import json
-    from src.iacsentinel.contracts import GateResult, SecurityAssessment
+    from src.iacguard.contracts import GateResult, SecurityAssessment
 
     assert json.dumps(PipelineStatus.CHECKS_PASSED) == '"CHECKS_PASSED"'
     assert json.dumps(CheckResult.PASS) == '"PASS"'

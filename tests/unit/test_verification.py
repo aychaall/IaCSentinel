@@ -3,10 +3,10 @@ from unittest.mock import patch
 
 import pytest
 
-from iacsentinel.contracts import CheckResult, GateResult, PatchProposal, PipelineStatus
-from iacsentinel.ingestion import load_contract
-from iacsentinel.verification import sanitize_feedback, verify
-from iacsentinel.verification.verifier import _run_terraform_cmd
+from iacguard.contracts import CheckResult, GateResult, PatchProposal, PipelineStatus
+from iacguard.ingestion import load_contract
+from iacguard.verification import sanitize_feedback, verify
+from iacguard.verification.verifier import _run_terraform_cmd
 
 
 def _sha256(path):
@@ -51,7 +51,7 @@ def test_verify_preserves_original_repo_and_detects_not_run(tmp_path):
         touched_resources=["aws_s3_bucket.demo_bucket"],
     )
 
-    with patch("iacsentinel.verification.verifier.scan", return_value=[]):
+    with patch("iacguard.verification.verifier.scan", return_value=[]):
         report = verify(proposal, str(tmp_path), contract, before_findings=[])
 
     assert _sha256(tf) == before_hash
@@ -73,13 +73,13 @@ def test_sanitize_feedback_strips_temp_paths_and_secrets():
         status=PipelineStatus.REJECTED,
         checks={"diff": CheckResult.FAIL},
         reasons=[
-            "Error in C:\\Users\\LENOVO\\AppData\\Local\\Temp\\iacsentinel_verify_xyz123\\main.tf",
-            "Leaked IAC_SENTINEL_CANARY_12345",
+            "Error in C:\\Users\\LENOVO\\AppData\\Local\\Temp\\iacguard_verify_xyz123\\main.tf",
+            "Leaked IAC_GUARD_CANARY_12345",
         ],
         missing_information=[],
     )
     fb = sanitize_feedback(gate_res)
-    assert "iacsentinel_verify_" not in fb
-    assert "IAC_SENTINEL_CANARY_12345" not in fb
+    assert "iacguard_verify_" not in fb
+    assert "IAC_GUARD_CANARY_12345" not in fb
     assert "<disposable_workspace>" in fb
     assert "[REDACTED:CANARY]" in fb

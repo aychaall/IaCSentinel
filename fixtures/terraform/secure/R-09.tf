@@ -12,8 +12,8 @@ resource "aws_iam_policy" "demo_policy" {
           "s3:ListBucket"
         ]
         Resource = [
-          "arn:aws:s3:::iacsentinel-demo-bucket",
-          "arn:aws:s3:::iacsentinel-demo-bucket/*"
+          "arn:aws:s3:::iacguard-demo-bucket",
+          "arn:aws:s3:::iacguard-demo-bucket/*"
         ]
       }
     ]

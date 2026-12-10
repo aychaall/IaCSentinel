@@ -1,3 +1,3 @@
 resource "aws_s3_bucket" "demo_bucket" {
-  bucket = "iacsentinel-demo-bucket-r03"
+  bucket = "iacguard-demo-bucket-r03"
 }

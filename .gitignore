@@ -7,7 +7,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .coverage
-.iacsentinel_out/
+.iacguard_out/
 htmlcov/
 
 # Virtual environments
