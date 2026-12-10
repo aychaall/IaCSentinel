@@ -1,6 +1,13 @@
 # IaCGuard
 
-Intent-aware, governed multi-agent security remediation for Terraform (AWS). It scans Terraform code with Checkov, validates proposed fixes against an `IntentContract` and deterministic patch gate, verifies changes in isolation, and writes a tamper-evident audit log and report.
+IaCGuard is a Terraform security remediation tool for AWS. It scans your Terraform files with **Checkov**, checks fixes against your project's `IntentContract`, and verifies every change before you apply it.
+
+## How it works
+
+1. **Scan**: Checkov finds AWS security issues in your Terraform code.
+2. **Agents (via Ollama)**: Three local agents (`analyst`, `remediator`, and `reviewer`) run through **Ollama** (default model `qwen2.5-coder:7b` at `http://localhost:11434`) to assess each finding, propose a minimal diff, and review it. Secrets are redacted before any text is sent to the model.
+3. **Gate & Verify**: A deterministic patch gate blocks unsafe edits (like deleting resources or changing providers), and verification checks HCL parsing, `terraform fmt`, `terraform validate`, and a Checkov rescan.
+4. **Report & Audit**: Outputs a Markdown report and a tamper-evident JSONL audit log (and can optionally open a GitHub PR for human review).
 
 ## Setup
 
@@ -18,6 +25,8 @@ python -m venv .venv
 pip install -r requirements.txt
 pip install -e .
 ```
+
+Make sure **Ollama** is installed and running (`ollama pull qwen2.5-coder:7b`). You can change the model or settings in `configs/default.yaml` or set `OLLAMA_BASE_URL` if Ollama runs on a different host.
 
 ## Usage
 
