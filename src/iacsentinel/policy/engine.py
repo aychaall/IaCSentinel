@@ -1,5 +1,3 @@
-"""Deterministic intent-contract policy evaluation."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -10,8 +8,6 @@ from iacsentinel.contracts import Finding, IntentContract, ResourceContext, Rule
 
 @dataclass
 class PolicyEvaluation:
-    """Result of deterministic policy pre-checks before/around LLM analysis."""
-
     missing_information: list[str] = field(default_factory=list)
     not_applicable_reason: str | None = None
     required_constraints: list[str] = field(default_factory=list)
@@ -32,7 +28,6 @@ def evaluate_policy(
     recipe: RuleRecipe,
     contract: IntentContract,
 ) -> PolicyEvaluation:
-    """Evaluate deterministic applicability and missing-context rules for a finding."""
     missing: list[str] = []
     constraints: list[str] = list(recipe.intent_constraints)
     not_applicable_reason: str | None = None

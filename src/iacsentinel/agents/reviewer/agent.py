@@ -1,5 +1,3 @@
-"""Security Reviewer agent implementation."""
-
 from __future__ import annotations
 
 from iacsentinel.contracts import (
@@ -22,7 +20,6 @@ def run_reviewer(
     proposal: PatchProposal,
     recipe: RuleRecipe,
 ) -> ReviewDecision:
-    """Independently critique proposed patch against original code, finding, and intent."""
     payload = {
         "original_code": redact(original_code),
         "finding": {

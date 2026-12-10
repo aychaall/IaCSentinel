@@ -1,8 +1,3 @@
-"""Optional GitHub branch/PR delivery strictly gated on CHECKS_PASSED (FR-23).
-
-Never merges pull requests and never exposes credentials to agents or verification sandboxes.
-"""
-
 from __future__ import annotations
 
 import os
@@ -20,8 +15,6 @@ from iacsentinel.patching import apply_unified_diff
 
 @dataclass
 class PRDeliveryResult:
-    """Result of preparing a GitHub pull request."""
-
     created: bool
     branch_name: str
     pr_url: str | None = None
@@ -36,7 +29,6 @@ def _push_verified_branch(
     proposals: list[PatchProposal],
     gh_token: str,
 ) -> None:
-    """Apply verified patches in a clean temporary clone, commit, and push branch_name."""
     with tempfile.TemporaryDirectory(prefix="iacsentinel_pr_") as tmp_dir:
         clone_dir = Path(tmp_dir) / "repo"
         shutil.copytree(
@@ -57,7 +49,6 @@ def _push_verified_branch(
                 target.write_text(patched, encoding="utf-8")
                 applied += 1
             except Exception:
-                # Skip overlapping/conflicting secondary diff if an earlier patch already modified the same region.
                 continue
 
         if applied == 0:
@@ -93,7 +84,6 @@ def prepare_pull_request(
     repo_path: str | None = None,
     proposals: list[PatchProposal] | None = None,
 ) -> PRDeliveryResult:
-    """Create a GitHub PR if at least one finding reached CHECKS_PASSED. Never auto-merges."""
     passed_count = sum(1 for rec in evidence if rec.final_status == PipelineStatus.CHECKS_PASSED)
     if passed_count == 0:
         return PRDeliveryResult(

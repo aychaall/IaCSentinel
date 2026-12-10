@@ -21,7 +21,6 @@ def test_finding_rejects_missing_required_field():
             resource_address="aws_s3_bucket.example",
             title="Logging disabled",
             evidence="Missing logging configuration",
-            # scanner_version intentionally omitted
         )
 
 
@@ -101,7 +100,6 @@ def test_patch_proposal_rejects_missing_unified_diff():
             finding_id="F-001",
             target_path="main.tf",
             target_resource="aws_s3_bucket.example",
-            # unified_diff missing
             rationale="Fix issue",
             assumptions=[],
             touched_resources=[],
@@ -136,7 +134,6 @@ def test_audit_event_rejects_missing_event_hash():
             execution_id="E-001",
             payload_hash="hash123",
             previous_hash="GENESIS",
-            # event_hash missing
         )
 
 
@@ -147,7 +144,6 @@ def test_rule_recipe_rejects_missing_scanner_ids():
         RuleRecipe(
             recipe_version="1.0",
             rule_key="R-01",
-            # scanner_ids missing
             tested_versions={"Checkov": "3.4.11"},
             resource_types=["aws_s3_bucket"],
             vulnerable_fixture="vulnerable.tf",

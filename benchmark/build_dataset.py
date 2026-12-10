@@ -1,15 +1,3 @@
-"""Reusable dataset harvester and builder for IaCSentinel benchmark corpus.
-
-Pulls AWS Terraform configurations from:
-1. bridgecrewio/terragoat (pinned GitHub repository)
-2. ManassehV2/IaC_Violation_Detection (GitHub CSV datasets)
-3. Optional HuggingFace dataset CSV URLs or local CSV files (--hf-csv / --local-csv)
-
-Filters strictly to AWS resources matching rules R-01 through R-10,
-validates HCL2 syntax with python-hcl2, deduplicates by SHA-256 content hash,
-splits into train_or_dev/ and held_out/, and writes ground_truth/cases.json + MANIFEST.json.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -31,7 +19,6 @@ csv.field_size_limit(10_000_000)
 TERRGOAT_REPO = "https://github.com/bridgecrewio/terragoat.git"
 MANASSEH_REPO = "https://github.com/ManassehV2/IaC_Violation_Detection.git"
 
-# Default HuggingFace / external CSV URLs can be passed via --hf-csv
 DEFAULT_HF_CSVS: list[str] = []
 
 RULE_TARGETS: dict[str, dict[str, Any]] = {
@@ -89,7 +76,6 @@ RULE_TARGETS: dict[str, dict[str, Any]] = {
 
 
 def _git_clone_shallow(repo_url: str, dest: Path) -> str:
-    """Shallow-clone a git repo and return its HEAD commit SHA."""
     subprocess.run(
         ["git", "clone", "--depth", "1", repo_url, str(dest)],
         check=True,
@@ -106,7 +92,6 @@ def _git_clone_shallow(repo_url: str, dest: Path) -> str:
 
 
 def _parse_rule_list(raw_rules: str | None) -> set[str]:
-    """Parse violated_rules from Python-list string, JSON list, or comma-separated text."""
     if not raw_rules:
         return set()
     raw = raw_rules.strip()
@@ -134,7 +119,6 @@ def harvest_csv_file(
     code_column: str = "tf_code",
     rules_column: str = "violated_rules",
 ) -> int:
-    """Read a CSV dataset, filter to valid HCL2 AWS R-01..R-10 cases, and append to harvested."""
     added = 0
     with csv_path.open("r", encoding="utf-8", errors="replace") as fh:
         reader = csv.DictReader(fh)
@@ -175,7 +159,6 @@ def harvest_csv_file(
 
 
 def download_hf_csv(url: str, dest: Path, timeout: int = 30) -> Path:
-    """Download a CSV dataset from HuggingFace or another HTTP source."""
     resp = requests.get(url, timeout=timeout)
     resp.raise_for_status()
     dest.write_bytes(resp.content)
@@ -188,7 +171,6 @@ def materialize_benchmark(
     sources_metadata: list[dict[str, Any]],
     train_ratio_count: int = 2,
 ) -> dict[str, Any]:
-    """Write split .tf files, ground_truth/cases.json, MANIFEST.json, and README.md."""
     train_dest = bench_dir / "datasets" / "train_or_dev"
     held_out_dest = bench_dir / "datasets" / "held_out"
     gt_dest = bench_dir / "ground_truth"
@@ -244,24 +226,6 @@ def materialize_benchmark(
         json.dumps(manifest, indent=2),
         encoding="utf-8",
     )
-
-    readme = (
-        "# IaCSentinel Benchmark Corpus\n\n"
-        "This directory contains the evaluation benchmark corpus built by "
-        "`benchmark/build_dataset.py` from pinned open-source sources, filtered to "
-        "AWS Terraform configurations (`R-01` through `R-10`) and validated with `python-hcl2`.\n\n"
-        "## Structure\n\n"
-        "- `datasets/terragoat/`: Version-pinned AWS Terraform files from `bridgecrewio/terragoat`.\n"
-        f"- `datasets/train_or_dev/`: Curated development split ({train_count} cases).\n"
-        f"- `datasets/held_out/`: Unseen evaluation split ({held_count} cases).\n"
-        "- `ground_truth/cases.json`: Per-case metadata mapping each `.tf` file to its rule key, "
-        "source, expected AVD rule IDs, intent contract, and prohibited changes.\n"
-        "- `MANIFEST.json`: Exact source URLs, pinned commit hashes, and per-rule case counts.\n\n"
-        "## Per-Rule Harvested Counts\n\n"
-        + "\n".join(f"- **{r}**: {cnt} cases" for r, cnt in per_rule_counts.items())
-        + "\n"
-    )
-    (bench_dir / "README.md").write_text(readme, encoding="utf-8")
     return manifest
 
 
@@ -272,7 +236,6 @@ def build_all(
     local_csvs: list[Path] | None = None,
     include_github: bool = True,
 ) -> dict[str, Any]:
-    """Run the full dataset harvesting and benchmark materialization pipeline."""
     harvested: dict[str, list[dict[str, Any]]] = {r: [] for r in RULE_TARGETS}
     seen_hashes: set[str] = set()
     sources_metadata: list[dict[str, Any]] = []

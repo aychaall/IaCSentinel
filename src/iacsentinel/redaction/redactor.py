@@ -1,5 +1,3 @@
-"""Deterministic secret and canary redaction plus optional Gitleaks scanning."""
-
 from __future__ import annotations
 
 import json
@@ -11,7 +9,6 @@ from typing import Any
 
 from iacsentinel.contracts import Finding, ScannerError
 
-# Ordered from most specific (multi-line PEM, canaries) to generic key=value patterns.
 _REDACTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "PRIVATE_KEY",
@@ -46,7 +43,6 @@ _KV_SECRET_PATTERN = re.compile(
 
 
 def redact(text: str) -> str:
-    """Redact sensitive values, secrets, and canaries from text before sending to LLM."""
     if not text:
         return text
 
@@ -56,7 +52,6 @@ def redact(text: str) -> str:
 
     def _replace_kv(match: re.Match[str]) -> str:
         prefix, quote, value, _ = match.groups()
-        # Preserve already-redacted placeholders or Terraform var references.
         if value.startswith("[REDACTED:") or value.startswith("var.") or value.startswith("${"):
             return match.group(0)
         return f"{prefix}{quote}[REDACTED:SECRET]{quote}"
@@ -66,7 +61,6 @@ def redact(text: str) -> str:
 
 
 def redact_payload(data: Any) -> Any:
-    """Recursively redact all string values inside a JSON-serializable payload."""
     if isinstance(data, str):
         return redact(data)
     if isinstance(data, list):
@@ -79,7 +73,6 @@ def redact_payload(data: Any) -> Any:
 
 
 def detect_secrets(path: str, timeout_seconds: int = 60) -> list[Finding]:
-    """Run Gitleaks on path and return normalized secret findings with redacted evidence."""
     target = Path(path)
     if not target.exists():
         raise ScannerError(f"Gitleaks target path does not exist: {path}")

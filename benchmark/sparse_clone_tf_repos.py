@@ -1,10 +1,3 @@
-"""Stage 2: Fast sparse-checkout cloning of Terraform repositories.
-
-Uses `git clone --filter=blob:none --no-checkout --depth 1` and `git sparse-checkout`
-to download only `.tf` files (skipping binaries, state files, `.terraform/`, and docs),
-validates syntax with `python-hcl2`, and deduplicates files by SHA-256 hash.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -23,7 +16,6 @@ def sparse_clone_repo(
     dest_dir: Path,
     subpaths: list[str] | None = None,
 ) -> str:
-    """Sparse-clone a repository into dest_dir and return the checked-out commit SHA."""
     if dest_dir.exists():
         shutil.rmtree(dest_dir)
     dest_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -71,7 +63,6 @@ def validate_and_collect_tf_files(
     repo_dir: Path,
     seen_hashes: set[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Collect valid, deduplicated .tf files from a cloned directory."""
     if seen_hashes is None:
         seen_hashes = set()
 
@@ -105,7 +96,6 @@ def clone_from_catalog(
     workspace_dir: Path,
     max_repos: int | None = None,
 ) -> dict[str, Any]:
-    """Sparse-clone all repositories listed in repo_catalog.json."""
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     repos = catalog.get("repositories", [])
     if max_repos is not None:

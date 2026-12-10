@@ -1,5 +1,3 @@
-"""Markdown evidence report generator."""
-
 from __future__ import annotations
 
 from collections import Counter
@@ -9,7 +7,6 @@ from iacsentinel.redaction import redact
 
 
 def report(evidence: list[EvidenceRecord]) -> str:
-    """Format evidence records into a human-readable Markdown report."""
     lines: list[str] = [
         "# IaCSentinel Remediation Evidence Report",
         "",

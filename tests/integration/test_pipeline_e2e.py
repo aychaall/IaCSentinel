@@ -1,5 +1,3 @@
-"""End-to-end integration tests for the LangGraph orchestration pipeline."""
-
 from unittest.mock import patch
 
 from iacsentinel import audit
@@ -123,7 +121,6 @@ def test_pipeline_bounded_retry_stops_at_max_and_blocks_pr(tmp_path):
         scanner_version="3.4.11",
     )
 
-    # Deliberately unsafe diff that deletes the resource.
     unsafe_diff = (
         "--- a/main.tf\n"
         "+++ b/main.tf\n"

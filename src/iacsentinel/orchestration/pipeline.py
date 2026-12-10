@@ -1,5 +1,3 @@
-"""LangGraph deterministic multi-agent orchestration pipeline."""
-
 from __future__ import annotations
 
 import hashlib
@@ -43,7 +41,6 @@ _LAST_PASSED_PROPOSALS: list[PatchProposal] = []
 
 
 def get_last_passed_proposals() -> list[PatchProposal]:
-    """Return the PatchProposal objects that reached CHECKS_PASSED in the last run_pipeline() call."""
     return list(_LAST_PASSED_PROPOSALS)
 
 
@@ -370,7 +367,6 @@ def run_pipeline(
     audit_log_path: str | None = None,
     scan_only: bool = False,
 ) -> list[EvidenceRecord]:
-    """Execute end-to-end multi-agent workflow over all findings, returning one EvidenceRecord per finding."""
     execution_id = str(uuid4())
     _LAST_PASSED_PROPOSALS.clear()
     configure_llm(model_id=config.model_id, timeout_seconds=config.timeout_seconds)

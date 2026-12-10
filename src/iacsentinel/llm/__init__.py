@@ -1,5 +1,3 @@
-"""Local LLM provider adapter package."""
-
 from .client import (
     DEFAULT_MODEL_ID,
     DEFAULT_OLLAMA_URL,

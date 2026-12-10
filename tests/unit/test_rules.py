@@ -1,5 +1,3 @@
-"""Unit tests for the 10 AWS RuleRecipes and recipe registry."""
-
 from pathlib import Path
 
 import pytest

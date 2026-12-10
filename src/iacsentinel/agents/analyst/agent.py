@@ -1,5 +1,3 @@
-"""Security Analyst agent implementation."""
-
 from __future__ import annotations
 
 from iacsentinel.contracts import (
@@ -22,7 +20,6 @@ def run_analyst(
     recipe: RuleRecipe,
     contract: IntentContract,
 ) -> SecurityAssessment | Abstention:
-    """Analyze finding applicability and required constraints. Returns Abstention if context is missing."""
     policy_eval = evaluate_policy(finding, resource_ctx, recipe, contract)
 
     if policy_eval.not_applicable_reason:

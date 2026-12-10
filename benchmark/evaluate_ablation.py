@@ -1,12 +1,3 @@
-"""FR-25 Benchmark and A/B/C/D Ablation Evaluation Runner.
-
-Compares:
-  - Config A: Scanners only
-  - Config B: Single AI agent (analysis + patch proposal)
-  - Config C: Three agents (Analyst + Remediator + Reviewer) without deterministic verification
-  - Config D: Full governed system (3 agents + IntentContract + deterministic gate + verification)
-"""
-
 from __future__ import annotations
 
 import json
@@ -39,7 +30,6 @@ class AblationSummary:
 
 
 def build_manifests(model_id: str, benchmark_split: str = "fixtures") -> dict[str, Any]:
-    """Generate Run, Tool, and Model manifests required by Section 14.7."""
     return {
         "run_manifest": {
             "date": datetime.now(timezone.utc).isoformat(),
@@ -66,10 +56,8 @@ def run_ablation(
     contract_path: str = "contracts/examples/example.intent.yaml",
     output_dir: str | None = None,
 ) -> dict[str, Any]:
-    """Run Config A and Config D (and Config C without verification) on target_path and return structured metrics."""
     results: dict[str, Any] = {"manifests": build_manifests(model_id), "configs": {}}
 
-    # Config A: Scanners only
     t0 = time.perf_counter()
     findings = scan(target_path)
     t_a = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -85,7 +73,6 @@ def run_ablation(
         )
     )
 
-    # Config B: Single AI agent (analysis + patch proposal in one call, no reviewer/gate/verification)
     reset_call_metrics()
     t_b_start = time.perf_counter()
     b_counts: dict[str, int] = {}
@@ -122,7 +109,6 @@ def run_ablation(
         )
     )
 
-    # Config C: 3 agents without deterministic verification
     for label, verify_flag in [("C_three_agents_no_verify", False), ("D_full_governed", True)]:
         reset_call_metrics()
         t_start = time.perf_counter()
@@ -166,7 +152,6 @@ def evaluate_ground_truth(
     cases_path: str = "benchmark/ground_truth/cases.json",
     tools: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Evaluate scanner detection precision & recall against benchmark/ground_truth/cases.json."""
     cases = json.loads(Path(cases_path).read_text(encoding="utf-8"))
     selected = [c for c in cases if split == "all" or c.get("split") == split]
 

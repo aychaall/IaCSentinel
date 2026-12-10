@@ -1,5 +1,3 @@
-"""Unit tests for disposable verification and feedback sanitization."""
-
 import hashlib
 from unittest.mock import patch
 
@@ -56,12 +54,9 @@ def test_verify_preserves_original_repo_and_detects_not_run(tmp_path):
     with patch("iacsentinel.verification.verifier.scan", return_value=[]):
         report = verify(proposal, str(tmp_path), contract, before_findings=[])
 
-    # Original file must remain byte-for-byte identical.
     assert _sha256(tf) == before_hash
-    # HCL parse and resource preservation passed.
     assert report.checks[0] == CheckResult.PASS
     assert report.checks[1] == CheckResult.PASS
-    # Without initialized providers, terraform validate is NOT_RUN (never silently PASS).
     assert CheckResult.NOT_RUN in report.checks
     assert any("NOT_RUN" in lim for lim in report.limitations)
 

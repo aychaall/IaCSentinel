@@ -1,5 +1,3 @@
-"""Terraform repository discovery and HCL2 ResourceContext extraction."""
-
 from __future__ import annotations
 
 import os
@@ -16,7 +14,6 @@ EXCLUDED_FILENAMES = {".env", ".env.local", "credentials", "terraform.tfvars"}
 
 
 def discover_tf_files(repo_path: str) -> list[Path]:
-    """Discover .tf files under repo_path while excluding state, backup, and credential files."""
     root = Path(repo_path)
     if not root.exists():
         return []
@@ -48,7 +45,6 @@ def extract_resource_context(
     file_path: str,
     resource_address: str,
 ) -> ResourceContext:
-    """Extract ResourceContext (snippet, attributes, related resources) for a Terraform resource."""
     root = Path(repo_path)
     candidate = Path(file_path)
     if not candidate.is_absolute():

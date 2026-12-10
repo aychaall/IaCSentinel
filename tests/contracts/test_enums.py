@@ -94,14 +94,12 @@ def test_enums_json_serialization():
     import json
     from src.iacsentinel.contracts import GateResult, SecurityAssessment
 
-    # Test individual enum serialization
     assert json.dumps(PipelineStatus.CHECKS_PASSED) == '"CHECKS_PASSED"'
     assert json.dumps(CheckResult.PASS) == '"PASS"'
     assert json.dumps(Applicability.APPLICABLE) == '"APPLICABLE"'
     assert json.dumps(ReviewVerdict.APPROVED) == '"APPROVED"'
     assert json.dumps(AuditEventType.PIPELINE_STARTED) == '"PIPELINE_STARTED"'
 
-    # Test nested enum serialization in models
     gate = GateResult(
         proposal_id="P-001",
         status=PipelineStatus.CHECKS_PASSED,

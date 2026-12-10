@@ -1,5 +1,3 @@
-"""Finding normalization and cross-scanner deduplication."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -26,7 +24,6 @@ def normalize_checkov(
     base_path: str,
     scanner_version: str = "checkov",
 ) -> list[Finding]:
-    """Normalize Checkov JSON output into a list of Finding objects."""
     if isinstance(raw_json, list):
         blocks = raw_json
     else:
@@ -74,7 +71,6 @@ def normalize_trivy(
     base_path: str,
     scanner_version: str = "trivy",
 ) -> list[Finding]:
-    """Normalize Trivy config JSON output into a list of Finding objects."""
     findings: list[Finding] = []
     results = raw_json.get("Results", []) if isinstance(raw_json, dict) else []
     for res_block in results:
@@ -113,7 +109,6 @@ def normalize_trivy(
 
 
 def deduplicate_findings(findings: list[Finding]) -> list[Finding]:
-    """Group equivalent findings across scanners without discarding provenance."""
     grouped: dict[tuple[str, str, str], Finding] = {}
     for f in findings:
         canonical = resolve_rule_key(f.rule_id) or f.rule_id.upper()

@@ -1,10 +1,3 @@
-"""Stage 1: Discover and harvest AWS Terraform repositories and CSV/HuggingFace sources.
-
-Produces a structured repository & source catalog (`repo_catalog.json`) targeting
-IaCSentinel's 10 AWS control categories (R-01 through R-10) for downstream
-sparse cloning and scanner indexing.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -89,7 +82,6 @@ def search_github_aws_tf_repos(
     token: str | None = None,
     timeout: int = 20,
 ) -> list[dict[str, Any]]:
-    """Query GitHub Search API for public Terraform repositories."""
     headers = {"Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -125,7 +117,6 @@ def build_catalog(
     max_per_query: int = 10,
     hf_csv_urls: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Assemble and write the deduplicated repo/source catalog."""
     repos_by_name: dict[str, dict[str, Any]] = {
         r["name"]: r for r in DEFAULT_SEED_REPOS
     }

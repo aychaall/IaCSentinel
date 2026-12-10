@@ -1,12 +1,3 @@
-"""Stage 3: Scan, map to R-01..R-10, and index Terraform files for training & evaluation.
-
-Extracts AWS resource blocks via python-hcl2, optionally runs Checkov to label
-misconfigurations (CKV_AWS_*), maps findings to IaCSentinel rules R-01..R-10,
-and exports:
-  - `benchmark/datasets/training_corpus.jsonl` (JSONL records for training / RAG / eval)
-  - `benchmark/index.json` (summary index by rule and resource type)
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -19,7 +10,6 @@ from typing import Any
 
 import hcl2
 
-# Checkov rule IDs -> IaCSentinel rule keys (R-01 .. R-10)
 CHECKOV_TO_RULE: dict[str, str] = {
     "CKV_AWS_53": "R-01",
     "CKV_AWS_54": "R-01",
@@ -54,7 +44,6 @@ RESOURCE_TO_DEFAULT_RULES: dict[str, list[str]] = {
 
 
 def run_checkov_scan(target_dir: Path) -> list[dict[str, Any]]:
-    """Run Checkov in JSON mode on target_dir and return failed check records."""
     proc = subprocess.run(
         [
             sys.executable,
@@ -102,7 +91,6 @@ _IDENTIFIER_KEYS = {"bucket", "name", "identifier", "description", "tags"}
 
 
 def _normalize_ast_value(value: Any, key_name: str | None = None) -> Any:
-    """Normalize parsed HCL2 structures for structural deduplication."""
     if key_name in _IDENTIFIER_KEYS and isinstance(value, str):
         return "<ID>"
     if isinstance(value, dict):
@@ -117,7 +105,6 @@ def _normalize_ast_value(value: Any, key_name: str | None = None) -> Any:
 
 
 def compute_structural_hash(content: str) -> str | None:
-    """Compute a SHA-256 hash of normalized AWS resource AST blocks."""
     try:
         parsed = hcl2.loads(content)
     except Exception:
@@ -145,7 +132,6 @@ def compute_structural_hash(content: str) -> str | None:
 
 
 def _resolve_eval_split(split_name: str, tf_path: Path) -> str:
-    """Assign repository-level eval_split ('train_or_dev' or 'held_out') to prevent leakage."""
     path_str = str(tf_path).replace("\\", "/")
     if split_name == "held_out" or "RhinoSecurityLabs__cloudgoat" in path_str:
         return "held_out"
@@ -153,7 +139,6 @@ def _resolve_eval_split(split_name: str, tf_path: Path) -> str:
 
 
 def extract_aws_resources(tf_path: Path) -> list[dict[str, Any]]:
-    """Parse a .tf file with python-hcl2 and return target AWS resource metadata."""
     content = tf_path.read_text(encoding="utf-8", errors="replace")
     try:
         parsed = hcl2.loads(content)
@@ -186,7 +171,6 @@ def index_and_export(
     use_checkov: bool = False,
     dedup_mode: str = "structural",
 ) -> dict[str, Any]:
-    """Index .tf files across scan_dirs and export training JSONL + summary index."""
     records: list[dict[str, Any]] = []
     seen_hashes: set[str] = set()
     by_rule: dict[str, int] = {f"R-{i:02d}": 0 for i in range(1, 11)}

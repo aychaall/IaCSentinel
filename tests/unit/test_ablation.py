@@ -1,5 +1,3 @@
-"""Unit tests for the FR-25 A/B/C/D ablation evaluation runner."""
-
 from unittest.mock import patch
 
 from benchmark.evaluate_ablation import run_ablation

@@ -1,5 +1,3 @@
-"""Unit tests for secret and canary redaction."""
-
 from iacsentinel.redaction import redact, redact_payload
 
 

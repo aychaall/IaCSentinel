@@ -25,27 +25,22 @@ def test_harvest_csv_filters_valid_aws_rules_and_rejects_bad_hcl(tmp_path: Path)
     csv_path = _write_sample_csv(
         tmp_path / "sample.csv",
         [
-            # Valid R-01 S3 bucket
             {
                 "tf_code": 'resource "aws_s3_bucket" "b1" {\n  bucket = "demo-1"\n}',
                 "violated_rules": "['AVD-AWS-0086']",
             },
-            # Duplicate of b1 (should be skipped)
             {
                 "tf_code": 'resource "aws_s3_bucket" "b1" {\n  bucket = "demo-1"\n}',
                 "violated_rules": "['AVD-AWS-0086']",
             },
-            # Invalid HCL2 (should be rejected)
             {
                 "tf_code": 'resource "aws_s3_bucket" "broken" { bucket = ',
                 "violated_rules": "['AVD-AWS-0086']",
             },
-            # Out-of-scope resource (EKS) -> skipped
             {
                 "tf_code": 'resource "aws_eks_cluster" "eks" {\n  name = "x"\n}',
                 "violated_rules": "['AVD-AWS-0039']",
             },
-            # Valid R-10 KMS key
             {
                 "tf_code": 'resource "aws_kms_key" "k1" {\n  enable_key_rotation = false\n}',
                 "violated_rules": "['AVD-AWS-0065']",
@@ -85,7 +80,6 @@ def test_build_all_with_local_csv_creates_splits_and_manifest(tmp_path: Path):
     assert manifest["train_or_dev_count"] == 2
     assert manifest["held_out_count"] == 2
     assert (bench_out / "MANIFEST.json").exists()
-    assert (bench_out / "README.md").exists()
     assert (bench_out / "ground_truth" / "cases.json").exists()
 
     cases = json.loads((bench_out / "ground_truth" / "cases.json").read_text(encoding="utf-8"))

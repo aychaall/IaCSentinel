@@ -1,5 +1,3 @@
-"""Typer CLI entry point for IaCSentinel."""
-
 from __future__ import annotations
 
 import json
@@ -41,7 +39,6 @@ def cmd_scan(
     tools: str = typer.Option("checkov,trivy", help="Comma-separated scanner tools"),
     output: str | None = typer.Option(None, "--output", "-o", help="Optional JSON output path"),
 ) -> None:
-    """Scan a Terraform repository and print normalized findings."""
     selected = [t.strip() for t in tools.split(",") if t.strip()]
     try:
         findings = scan(path, tools=selected)
@@ -71,7 +68,6 @@ def cmd_run(
     branch: str = typer.Option("iacsentinel/remediation", "--branch", help="Target branch name for PR delivery"),
     base_branch: str = typer.Option("main", "--base-branch", help="Base branch for PR delivery"),
 ) -> None:
-    """Run the end-to-end IaCSentinel pipeline and optionally open a PR for human review on GitHub."""
     cfg, raw = _load_config(config)
     if no_verify:
         cfg.verification_enabled = False
@@ -136,7 +132,6 @@ def cmd_run(
 def cmd_verify_audit(
     file: str = typer.Argument("audit_log.jsonl", help="Path to audit JSONL file"),
 ) -> None:
-    """Verify SHA-256 hash-chain integrity of an audit log file."""
     ok = audit.verify(file)
     if ok:
         typer.echo(f"Audit log verified OK: {file}")
@@ -151,7 +146,6 @@ def cmd_benchmark(
     tools: str = typer.Option("trivy", "--tools", help="Comma-separated scanner tools"),
     output: str | None = typer.Option(None, "--output", "-o", help="Optional JSON output path"),
 ) -> None:
-    """Evaluate scanner detection precision/recall against benchmark/ground_truth/cases.json."""
     from benchmark.evaluate_ablation import evaluate_ground_truth
 
     selected_tools = [t.strip() for t in tools.split(",") if t.strip()]

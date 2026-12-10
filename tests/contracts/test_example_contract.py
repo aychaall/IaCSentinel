@@ -49,7 +49,6 @@ def test_intent_contract_rejects_missing_required_section():
         IntentContract.model_validate({
             "contract_version": "1.0",
             "project": "demo",
-            # security_requirements missing
             "operational_constraints": {},
             "change_constraints": {},
             "automation": {},

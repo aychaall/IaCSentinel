@@ -1,5 +1,3 @@
-"""Deterministic allow-listed wrappers for Checkov and Trivy scanners."""
-
 from __future__ import annotations
 
 import json
@@ -17,7 +15,6 @@ def _run_checkov(target: Path, timeout_seconds: int) -> list[Finding]:
     if checkov_bin:
         base_cmd = [checkov_bin]
     else:
-        # Check if checkov is installed in the active Python environment.
         probe = subprocess.run(
             [sys.executable, "-c", "import checkov.main"],
             capture_output=True,
@@ -41,7 +38,6 @@ def _run_checkov(target: Path, timeout_seconds: int) -> list[Finding]:
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ScannerError(f"Checkov execution failed: {exc}") from exc
 
-    # Checkov returns 0 (no failures) or 1 (findings found).
     if proc.returncode not in (0, 1):
         raise ScannerError(f"Checkov exited with code {proc.returncode}: {proc.stderr.strip()}")
 
@@ -92,7 +88,6 @@ def scan(
     tools: list[str] | None = None,
     timeout_seconds: int = 120,
 ) -> list[Finding]:
-    """Execute configured scanners (Checkov, Trivy) on path and return normalized findings."""
     target = Path(path)
     if not target.exists():
         raise ScannerError(f"Scan target path does not exist: {path}")

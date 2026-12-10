@@ -1,6 +1,6 @@
 {
   "benchmark_version": "1.1",
-  "purpose": "Provenance and reproducibility manifest (Specification Section 14.7)",
+  "purpose": "Provenance and reproducibility manifest",
   "sources": [
     {
       "name": "bridgecrewio/terragoat",

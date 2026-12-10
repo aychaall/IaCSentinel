@@ -1,5 +1,3 @@
-"""Isolated disposable workspace verification and feedback sanitization."""
-
 from __future__ import annotations
 
 import os
@@ -36,7 +34,6 @@ def _run_terraform_cmd(
     cwd: Path,
     timeout_seconds: int = 60,
 ) -> subprocess.CompletedProcess[str]:
-    """Execute an allow-listed read-only/local Terraform CLI subcommand."""
     if not args or args[0] in FORBIDDEN_TERRAFORM_SUBCOMMANDS or args[0] not in ALLOWED_TERRAFORM_SUBCOMMANDS:
         raise ValueError(f"Forbidden or unallow-listed Terraform subcommand: {args}")
 
@@ -103,7 +100,6 @@ def verify(
     before_findings: list[Finding],
     execution_id: str | None = None,
 ) -> VerificationReport:
-    """Apply patch to disposable copy, run HCL parsing, fmt, validate, assertions, and rescan."""
     exec_id = execution_id or str(uuid4())
     src_root = Path(repo_path)
     checks: list[CheckResult] = []
@@ -143,17 +139,14 @@ def verify(
 
         tf_files = sorted(work_dir.rglob("*.tf"))
 
-        # 1. HCL parsing
         hcl_res, hcl_msg = _check_hcl_parse(tf_files)
         checks.append(hcl_res)
         invariants.append(f"hcl_parse={hcl_res.value}" + (f": {hcl_msg}" if hcl_msg else ""))
 
-        # 2. Resource preservation
         pres_res, pres_msg = _check_resource_preserved(target_file, proposal.target_resource)
         checks.append(pres_res)
         invariants.append(f"resource_preservation={pres_res.value}" + (f": {pres_msg}" if pres_msg else ""))
 
-        # 3. terraform fmt -check
         if shutil.which("terraform"):
             try:
                 fmt_proc = _run_terraform_cmd(["fmt", "-check", "-no-color"], cwd=work_dir)
@@ -170,7 +163,6 @@ def verify(
             checks.append(CheckResult.NOT_RUN)
             limitations.append("terraform binary unavailable; terraform fmt marked NOT_RUN.")
 
-        # 4. terraform init -backend=false + terraform validate (NOT_RUN if offline/providers missing)
         if shutil.which("terraform"):
             try:
                 init_proc = _run_terraform_cmd(["init", "-backend=false", "-no-color"], cwd=work_dir)
@@ -194,7 +186,6 @@ def verify(
             checks.append(CheckResult.NOT_RUN)
             limitations.append("terraform binary unavailable; terraform validate marked NOT_RUN.")
 
-        # 5. Scanner rescan on disposable copy
         try:
             after_findings = scan(str(work_dir))
             before_keys = {(f.file, f.resource_address, f.rule_id) for f in before_findings}
@@ -217,7 +208,6 @@ def verify(
     elif all(c == CheckResult.PASS for c in checks):
         status = PipelineStatus.CHECKS_PASSED
     else:
-        # At least one check was NOT_RUN and none failed; never claim full pass silently.
         status = PipelineStatus.CHECKS_PASSED if checks[0] == CheckResult.PASS and checks[1] == CheckResult.PASS else PipelineStatus.NOT_RUN
         if CheckResult.NOT_RUN in checks:
             limitations.append("Some checks were NOT_RUN; verification does not claim all checks passed.")
@@ -237,7 +227,6 @@ _TEMP_PATH_RE = re.compile(r"(?:[A-Za-z]:)?(?:[/\\][^\s\"':]+)+[/\\]iacsentinel_
 
 
 def sanitize_feedback(report_or_gate: VerificationReport | GateResult) -> str:
-    """Sanitize error messages from gate or verification to feed back to Remediator for bounded retry."""
     if isinstance(report_or_gate, GateResult):
         lines = [f"Gate status: {report_or_gate.status.value}"]
         lines.extend(f"- {r}" for r in report_or_gate.reasons)

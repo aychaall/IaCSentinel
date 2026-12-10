@@ -1,5 +1,3 @@
-"""Remediation Engineer agent implementation."""
-
 from __future__ import annotations
 
 from iacsentinel.contracts import (
@@ -21,7 +19,6 @@ def run_remediator(
     contract: IntentContract,
     feedback: str | None = None,
 ) -> PatchProposal | Abstention:
-    """Generate a minimal unified-diff patch proposal. Returns Abstention if no safe patch is possible."""
     if assessment.applicability in (Applicability.NEEDS_CONTEXT, Applicability.UNSUPPORTED):
         return Abstention(
             reason=f"Cannot propose patch when assessment applicability is {assessment.applicability.value}.",
@@ -67,12 +64,9 @@ def run_remediator(
             evidence_refs=assessment.evidence_refs,
         )
 
-    # Normalize minor LLM unified-diff formatting slips before deterministic gate() checks:
-    # 1) Prepend missing --- / +++ file headers using target_path.
     if diff_text.startswith("@@ ") and proposal.target_path:
         diff_text = f"--- a/{proposal.target_path}\n+++ b/{proposal.target_path}\n{diff_text}"
 
-    # 2) Inside hunks, if the LLM omitted the leading '+'/' ' prefix on a line, infer from original_snippet.
     orig_line_set = set(snippet.splitlines())
     norm_lines: list[str] = []
     in_hunk = False

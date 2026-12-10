@@ -137,7 +137,6 @@ def test_structural_deduplication_and_eval_split(tmp_path: Path):
     train_dir.mkdir()
     held_dir.mkdir()
 
-    # Two trivial clones (only bucket name & resource label differ) -> should collapse to 1
     (train_dir / "s3_a.tf").write_text(
         'resource "aws_s3_bucket" "bucket_a" {\n  bucket = "name-alpha"\n}\n',
         encoding="utf-8",
@@ -146,7 +145,6 @@ def test_structural_deduplication_and_eval_split(tmp_path: Path):
         'resource "aws_s3_bucket" "bucket_b" {\n  bucket = "name-beta"\n}\n',
         encoding="utf-8",
     )
-    # Different security configuration in held_out -> must NOT collapse
     (held_dir / "ebs_safe.tf").write_text(
         'resource "aws_ebs_volume" "v1" {\n  size = 20\n  encrypted = true\n}\n',
         encoding="utf-8",

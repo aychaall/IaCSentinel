@@ -1,5 +1,3 @@
-"""Unit tests for Markdown reporting and Typer CLI."""
-
 from unittest.mock import patch
 
 from typer.testing import CliRunner

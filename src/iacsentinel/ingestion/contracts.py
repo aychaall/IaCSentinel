@@ -1,5 +1,3 @@
-"""Intent Contract loading and deterministic validation."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,7 +9,6 @@ from iacsentinel.contracts import ContractValidationError, IntentContract
 
 
 def load_contract(path: str) -> IntentContract:
-    """Load and validate the developer's intent contract YAML. Raises ContractValidationError on error."""
     contract_path = Path(path)
     if not contract_path.exists() or not contract_path.is_file():
         raise ContractValidationError(f"Intent contract file not found: {path}")

@@ -1,5 +1,3 @@
-"""Tamper-evident SHA-256 hash-chained JSONL audit logger and verifier."""
-
 from __future__ import annotations
 
 import hashlib
@@ -17,18 +15,15 @@ _ACTIVE_AUDIT_LOG_PATH: str = DEFAULT_AUDIT_LOG_PATH
 
 
 def set_audit_log_path(file: str) -> None:
-    """Configure the default audit log file path for subsequent log() calls."""
     global _ACTIVE_AUDIT_LOG_PATH
     _ACTIVE_AUDIT_LOG_PATH = file
 
 
 def get_audit_log_path() -> str:
-    """Return the currently configured default audit log file path."""
     return _ACTIVE_AUDIT_LOG_PATH
 
 
 def compute_payload_hash(payload: Any) -> str:
-    """Compute a deterministic SHA-256 hex digest of a JSON-serializable payload."""
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -42,7 +37,6 @@ def compute_event_hash(
     payload_hash: str,
     previous_hash: str,
 ) -> str:
-    """Compute the SHA-256 hash linking an audit event to its predecessor."""
     ev_type = event_type.value if isinstance(event_type, AuditEventType) else str(event_type)
     canonical_record = {
         "event_id": event_id,
@@ -58,7 +52,6 @@ def compute_event_hash(
 
 
 def get_last_hash(file: str | Path) -> str:
-    """Return the event_hash of the last line in file, or GENESIS_HASH if empty/missing."""
     path = Path(file)
     if not path.exists():
         return GENESIS_HASH
@@ -76,7 +69,6 @@ def build_event(
     payload: Any,
     file: str | Path | None = None,
 ) -> AuditEvent:
-    """Construct a properly hash-chained AuditEvent ready for logging."""
     target_file = str(file) if file is not None else _ACTIVE_AUDIT_LOG_PATH
     event_id = str(uuid4())
     timestamp = datetime.now(timezone.utc)
@@ -104,7 +96,6 @@ def build_event(
 
 
 def log(event: AuditEvent, file: str | None = None) -> None:
-    """Append a structured, hash-chained audit event to the audit log."""
     target = Path(file if file is not None else _ACTIVE_AUDIT_LOG_PATH)
     target.parent.mkdir(parents=True, exist_ok=True)
     record = event.model_dump(mode="json")
@@ -113,7 +104,6 @@ def log(event: AuditEvent, file: str | None = None) -> None:
 
 
 def verify(file: str) -> bool:
-    """Verify SHA-256 hash-chain integrity of the given audit log file. Returns False on tampering."""
     path = Path(file)
     if not path.exists():
         return False

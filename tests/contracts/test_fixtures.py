@@ -13,14 +13,6 @@ from src.iacsentinel.contracts import (
 FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures"
 
 
-def test_fixtures_readme_exists():
-    readme = FIXTURES_DIR / "README.md"
-    assert readme.exists()
-    content = readme.read_text(encoding="utf-8")
-    assert "Rule Catalog Mapping" in content
-    assert "Member Owner" in content
-
-
 @pytest.mark.parametrize(
     "rule_num",
     [f"R-{i:02d}" for i in range(1, 11)],
@@ -58,7 +50,6 @@ def test_finding_fixtures_validate(rule_num):
 
 
 def test_agent_output_fixtures_validate():
-    # 1. SecurityAssessment
     sa_file = FIXTURES_DIR / "expected" / "assessments" / "security_assessment.json"
     assert sa_file.exists()
     sa_data = json.loads(sa_file.read_text(encoding="utf-8"))
@@ -67,7 +58,6 @@ def test_agent_output_fixtures_validate():
     assert sa.applicability
     assert sa.recommendation
 
-    # 2. PatchProposal
     pp_file = FIXTURES_DIR / "patches" / "valid" / "patch_proposal.json"
     assert pp_file.exists()
     pp_data = json.loads(pp_file.read_text(encoding="utf-8"))
@@ -76,7 +66,6 @@ def test_agent_output_fixtures_validate():
     assert pp.target_path == "fixtures/terraform/vulnerable/R-01.tf"
     assert pp.unified_diff
 
-    # 3. ReviewDecision
     rd_file = FIXTURES_DIR / "expected" / "reviews" / "review_decision.json"
     assert rd_file.exists()
     rd_data = json.loads(rd_file.read_text(encoding="utf-8"))
@@ -84,7 +73,6 @@ def test_agent_output_fixtures_validate():
     assert rd.proposal_id
     assert rd.verdict
 
-    # 4. Abstention
     ab_file = FIXTURES_DIR / "expected" / "assessments" / "abstention.json"
     assert ab_file.exists()
     ab_data = json.loads(ab_file.read_text(encoding="utf-8"))

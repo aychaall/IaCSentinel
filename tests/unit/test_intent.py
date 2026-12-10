@@ -1,5 +1,3 @@
-"""Unit tests for IntentContract loading, HCL context extraction, and policy checks."""
-
 import pytest
 
 from iacsentinel.contracts import ContractValidationError, Finding, IntentContract, ResourceContext

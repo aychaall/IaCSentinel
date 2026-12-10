@@ -1,5 +1,3 @@
-"""RuleRecipe registry and scanner-ID mapping."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -39,13 +37,11 @@ def _load_all_recipes(rules_dir: Path | None = None) -> None:
 
 
 def clear_recipe_cache() -> None:
-    """Clear cached recipes (useful in tests)."""
     _RECIPE_CACHE.clear()
     _SCANNER_ID_TO_KEY.clear()
 
 
 def resolve_rule_key(rule_or_scanner_id: str) -> str | None:
-    """Resolve a canonical rule key (R-01..R-10) or scanner ID (CKV_*, AVD-*) to a rule_key."""
     if not _RECIPE_CACHE:
         _load_all_recipes()
     normalized = rule_or_scanner_id.strip().upper()
@@ -59,7 +55,6 @@ def resolve_rule_key(rule_or_scanner_id: str) -> str | None:
 
 
 def get_recipe(rule_key: str) -> RuleRecipe:
-    """Retrieve the versioned remediation recipe for rule_key. Raises UnsupportedRuleError if unsupported."""
     if not _RECIPE_CACHE:
         _load_all_recipes()
     resolved = resolve_rule_key(rule_key)
@@ -69,7 +64,6 @@ def get_recipe(rule_key: str) -> RuleRecipe:
 
 
 def list_recipes() -> list[RuleRecipe]:
-    """Return all loaded RuleRecipe objects sorted by rule_key."""
     if not _RECIPE_CACHE:
         _load_all_recipes()
     return [_RECIPE_CACHE[k] for k in sorted(_RECIPE_CACHE)]

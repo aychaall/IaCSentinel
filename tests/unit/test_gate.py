@@ -1,5 +1,3 @@
-"""Unit tests for the deterministic safety gate."""
-
 from iacsentinel.contracts import CheckResult, PatchProposal, PipelineStatus
 from iacsentinel.ingestion import load_contract
 from iacsentinel.patching import gate

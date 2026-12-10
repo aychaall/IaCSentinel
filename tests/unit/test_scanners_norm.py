@@ -1,5 +1,3 @@
-"""Unit tests for scanner wrappers and finding normalization/deduplication."""
-
 import pytest
 
 from iacsentinel.contracts import ScannerError

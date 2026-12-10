@@ -1,5 +1,3 @@
-"""Audit logging package for IaCSentinel."""
-
 from .logger import (
     DEFAULT_AUDIT_LOG_PATH,
     GENESIS_HASH,

@@ -1,5 +1,3 @@
-"""Unified-diff parsing and in-memory / isolated application utilities."""
-
 from __future__ import annotations
 
 import re
@@ -42,7 +40,6 @@ def _clean_diff_path(raw: str) -> str:
 
 
 def parse_unified_diff(diff_text: str) -> list[DiffFile]:
-    """Parse a unified diff into DiffFile objects. Raises PatchValidationError on invalid syntax."""
     if not diff_text or not diff_text.strip():
         raise PatchValidationError("Unified diff is empty")
 
@@ -96,7 +93,6 @@ def parse_unified_diff(diff_text: str) -> list[DiffFile]:
 
 
 def apply_unified_diff(original_text: str, diff_text: str) -> str:
-    """Apply a single-file unified diff cleanly to original_text."""
     diff_files = parse_unified_diff(diff_text)
     if len(diff_files) != 1:
         raise PatchValidationError(f"Expected single-file diff, got {len(diff_files)} files")
@@ -107,14 +103,12 @@ def apply_unified_diff(original_text: str, diff_text: str) -> str:
     cursor = 0
 
     for hunk in diff_files[0].hunks:
-        # 1-indexed in unified diff; 0 when creating from empty file
         target_idx = max(0, hunk.old_start - 1)
         if target_idx < cursor or target_idx > len(orig_lines):
             raise PatchValidationError(
                 f"Hunk start line {hunk.old_start} out of bounds for file with {len(orig_lines)} lines"
             )
 
-        # Allow small line-number offset (+/-10 lines) if all context/removed lines match verbatim.
         expected_orig = [ln[1:] for ln in hunk.lines if ln[0] in (" ", "-")]
         if expected_orig:
             def _matches_at(pos: int) -> bool:

@@ -1,5 +1,3 @@
-"""Patching and deterministic safety gate package."""
-
 from .diff_utils import DiffFile, DiffHunk, apply_unified_diff, parse_unified_diff
 from .gate import gate
 

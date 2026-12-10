@@ -7,13 +7,11 @@ import src.iacsentinel.contracts as contracts
 
 def test_public_all_exports_present():
     expected_exports = {
-        # Enums
         "PipelineStatus",
         "CheckResult",
         "Applicability",
         "ReviewVerdict",
         "AuditEventType",
-        # Models
         "Finding",
         "RuleRecipe",
         "IntentContract",
@@ -27,7 +25,6 @@ def test_public_all_exports_present():
         "EvidenceRecord",
         "AuditEvent",
         "Abstention",
-        # Exceptions
         "IaCSentinelError",
         "ScannerError",
         "ContractValidationError",
@@ -44,7 +41,6 @@ def test_public_all_exports_present():
 
 
 def test_no_circular_imports_in_contracts():
-    # Remove and re-import contracts submodules to ensure clean import paths
     modules_to_test = [
         "src.iacsentinel.contracts.enums",
         "src.iacsentinel.contracts.exceptions",

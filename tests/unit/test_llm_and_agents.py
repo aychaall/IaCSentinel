@@ -1,5 +1,3 @@
-"""Unit tests for LLM adapter and Analyst/Remediator/Reviewer agents."""
-
 import json
 from unittest.mock import MagicMock, patch
 

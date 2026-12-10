@@ -1,30 +1,30 @@
 class IaCSentinelError(Exception):
-    """Base exception for IaCSentinel."""
+    pass
 
 
 class ScannerError(IaCSentinelError):
-    """Raised when a scanner fails."""
+    pass
 
 
 class ContractValidationError(IaCSentinelError):
-    """Raised when an intent contract is invalid."""
+    pass
 
 
 class UnsupportedRuleError(IaCSentinelError):
-    """Raised when a security rule is not supported."""
+    pass
 
 
 class ModelCallError(IaCSentinelError):
-    """Raised when an LLM call fails or returns invalid output."""
+    pass
 
 
 class PatchValidationError(IaCSentinelError):
-    """Raised when a proposed patch is invalid."""
+    pass
 
 
 class VerificationError(IaCSentinelError):
-    """Raised when verification cannot be completed correctly."""
+    pass
 
 
 class AuditIntegrityError(IaCSentinelError):
-    """Raised when audit-log integrity cannot be established."""
+    pass

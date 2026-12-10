@@ -1,5 +1,3 @@
-"""Local Ollama LLM adapter with redaction, JSON-Schema enforcement, and metrics."""
-
 from __future__ import annotations
 
 import json
@@ -22,8 +20,6 @@ DEFAULT_TIMEOUT_SECONDS = 120
 
 @dataclass
 class LLMCallMetric:
-    """Recorded latency and token usage for one llm_call invocation."""
-
     role: str
     model_id: str
     duration_ms: float
@@ -38,7 +34,6 @@ _LAST_OUTBOUND_PAYLOAD: dict[str, Any] | None = None
 
 
 def configure_llm(model_id: str | None = None, timeout_seconds: int | None = None) -> None:
-    """Configure runtime model ID and timeout used by llm_call."""
     global _RUNTIME_MODEL_ID, _RUNTIME_TIMEOUT
     if model_id is not None:
         _RUNTIME_MODEL_ID = model_id
@@ -47,22 +42,18 @@ def configure_llm(model_id: str | None = None, timeout_seconds: int | None = Non
 
 
 def get_call_metrics() -> list[LLMCallMetric]:
-    """Return recorded LLM call metrics."""
     return list(_CALL_METRICS)
 
 
 def reset_call_metrics() -> None:
-    """Clear recorded LLM call metrics."""
     _CALL_METRICS.clear()
 
 
 def get_last_outbound_payload() -> dict[str, Any] | None:
-    """Return the exact sanitized JSON payload sent on the most recent llm_call."""
     return _LAST_OUTBOUND_PAYLOAD
 
 
 def load_prompt(name: str) -> str:
-    """Load a versioned prompt template from prompts/<name>.txt."""
     prompts_dir = Path(__file__).resolve().parents[3] / "prompts"
     prompt_path = prompts_dir / f"{name}.txt"
     if not prompt_path.exists():
@@ -76,7 +67,6 @@ def llm_call(
     payload: dict,
     schema: type[BaseModel],
 ) -> dict:
-    """Invoke local Ollama model with structured JSON Schema output and schema validation."""
     global _LAST_OUTBOUND_PAYLOAD
 
     sanitized_system = redact(system)

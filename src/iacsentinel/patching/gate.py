@@ -1,5 +1,3 @@
-"""Deterministic safety gate for PatchProposal validation."""
-
 from __future__ import annotations
 
 import re
@@ -20,7 +18,6 @@ _RESOURCE_HEADER_RE = re.compile(r'^\s*resource\s+"([^"]+)"\s+"([^"]+)"\s*\{')
 _PROVIDER_HEADER_RE = re.compile(r'^\s*(?:provider\s+"[^"]+"|terraform)\s*\{')
 MAX_CHANGED_LINES_MINIMAL = 80
 
-# Companion AWS resources legitimately added alongside a primary resource without violating scope.
 _COMPANION_RESOURCES: dict[str, set[str]] = {
     "aws_s3_bucket": {
         "aws_s3_bucket_public_access_block",
@@ -65,13 +62,11 @@ def gate(
     repo_path: str,
     contract: IntentContract,
 ) -> GateResult:
-    """Enforce path allow-lists, diff limits, resource preservation, and deletion rejection deterministically."""
     repo_root = Path(repo_path)
     checks: dict[str, CheckResult] = {}
     reasons: list[str] = []
     missing_info: list[str] = []
 
-    # 1. Unified diff syntax
     diff_files: list[DiffFile] = []
     try:
         diff_files = parse_unified_diff(proposal.unified_diff)
@@ -80,7 +75,6 @@ def gate(
         checks["diff_syntax"] = CheckResult.FAIL
         reasons.append(f"Invalid unified diff: {exc}")
 
-    # 2. Path allow-list & no file deletion
     target_ok = _is_safe_tf_path(proposal.target_path, repo_root)
     diff_paths_ok = all(
         _is_safe_tf_path(df.new_path, repo_root)
@@ -97,7 +91,6 @@ def gate(
             f"Path allow-list violation: target_path={proposal.target_path!r} must be a relative .tf path inside repo"
         )
 
-    # 3. Resource scope (forbidden_operations: modify_unrelated_resources)
     forbidden = set(contract.change_constraints.get("forbidden_operations", []))
     unrelated = [r for r in proposal.touched_resources if not _allowed_resource(r, proposal.target_resource)]
     if "modify_unrelated_resources" in forbidden and unrelated:
@@ -106,7 +99,6 @@ def gate(
     else:
         checks["resource_scope"] = CheckResult.PASS
 
-    # 4. Resource deletion rejection (forbidden_operations: delete_resource)
     deleted_resources: list[str] = []
     for df in diff_files:
         if df.new_path == "/dev/null":
@@ -122,7 +114,6 @@ def gate(
     else:
         checks["no_resource_deletion"] = CheckResult.PASS
 
-    # 5. Provider configuration protection
     provider_touched = any(
         _PROVIDER_HEADER_RE.match(ln)
         for df in diff_files
@@ -134,7 +125,6 @@ def gate(
     else:
         checks["no_provider_modification"] = CheckResult.PASS
 
-    # 6. Minimal patch size check
     total_changed = sum(len(df.added_lines) + len(df.removed_lines) for df in diff_files)
     if contract.change_constraints.get("require_minimal_patch", True) and total_changed > MAX_CHANGED_LINES_MINIMAL:
         checks["minimal_patch"] = CheckResult.FAIL
@@ -142,7 +132,6 @@ def gate(
     else:
         checks["minimal_patch"] = CheckResult.PASS
 
-    # 7. Clean diff applicability check against current target file
     target_file = repo_root / proposal.target_path
     if checks["diff_syntax"] == CheckResult.PASS and checks["path_allowlist"] == CheckResult.PASS:
         if target_file.exists():

@@ -3,8 +3,6 @@ from enum import Enum
 
 
 class PipelineStatus(str, Enum):
-    """Overall status of an IaCSentinel execution."""
-
     CHECKS_PASSED = "CHECKS_PASSED"
     NEEDS_CONTEXT = "NEEDS_CONTEXT"
     UNSAFE_TO_AUTOMATE = "UNSAFE_TO_AUTOMATE"
@@ -15,16 +13,12 @@ class PipelineStatus(str, Enum):
 
 
 class CheckResult(str, Enum):
-    """Result of an individual verification check."""
-
     PASS = "PASS"
     FAIL = "FAIL"
     NOT_RUN = "NOT_RUN"
 
 
 class Applicability(str, Enum):
-    """Whether a security finding applies to a resource."""
-
     APPLICABLE = "APPLICABLE"
     NOT_APPLICABLE = "NOT_APPLICABLE"
     NEEDS_CONTEXT = "NEEDS_CONTEXT"
@@ -32,8 +26,6 @@ class Applicability(str, Enum):
 
 
 class ReviewVerdict(str, Enum):
-    """Reviewer's decision on a remediation proposal."""
-
     APPROVED = "APPROVED"
     REJECTED = "REJECTED"
     REVISION_REQUIRED = "REVISION_REQUIRED"
@@ -41,8 +33,6 @@ class ReviewVerdict(str, Enum):
 
 
 class AuditEventType(str, Enum):
-    """Types of events recorded in the audit log."""
-
     PIPELINE_STARTED = "PIPELINE_STARTED"
     SCAN_COMPLETED = "SCAN_COMPLETED"
     CONTRACT_LOADED = "CONTRACT_LOADED"
