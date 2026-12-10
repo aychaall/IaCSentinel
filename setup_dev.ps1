@@ -3,7 +3,7 @@
     Automated developer environment setup for IaCGuard (Windows PowerShell).
 .DESCRIPTION
     Sets up Python .venv, installs requirements.txt and Checkov, checks or downloads
-    Terraform CLI, Trivy, Gitleaks, and Ollama into .tools/bin (without admin rights),
+    Terraform CLI, Gitleaks, and Ollama into .tools/bin (without admin rights),
     optionally pulls the default Ollama model, and runs pytest verification.
 .PARAMETER SkipModelPull
     Skip running `ollama pull qwen2.5-coder:7b`.
@@ -24,7 +24,6 @@ $ToolsBin = Join-Path $RepoRoot ".tools\bin"
 $TempDownload = Join-Path $RepoRoot ".tools\tmp"
 
 $TerraformVersion = "1.17.2"
-$TrivyVersion = "0.76.2"
 $GitleaksVersion = "8.24.2"
 $DefaultOllamaModel = "qwen2.5-coder:7b"
 
@@ -103,17 +102,7 @@ if ($ForceDownloadTools -or (-not $TfCmd -and -not (Test-Path (Join-Path $ToolsB
     Write-Host "Terraform already available." -ForegroundColor Green
 }
 
-# 3. Trivy CLI
-Write-Step "Checking Trivy CLI"
-$TrivyCmd = Get-Command trivy -ErrorAction SilentlyContinue
-if ($ForceDownloadTools -or (-not $TrivyCmd -and -not (Test-Path (Join-Path $ToolsBin "trivy.exe")))) {
-    $TrivyUrl = "https://github.com/aquasecurity/trivy/releases/download/v${TrivyVersion}/trivy_${TrivyVersion}_windows-64bit.zip"
-    Download-And-ExtractZip -Url $TrivyUrl -ZipName "trivy_${TrivyVersion}.zip" -ExeName "trivy.exe" -TargetDir $ToolsBin
-} else {
-    Write-Host "Trivy already available." -ForegroundColor Green
-}
-
-# 4. Gitleaks CLI
+# 3. Gitleaks CLI
 Write-Step "Checking Gitleaks CLI"
 $GitleaksCmd = Get-Command gitleaks -ErrorAction SilentlyContinue
 if ($ForceDownloadTools -or (-not $GitleaksCmd -and -not (Test-Path (Join-Path $ToolsBin "gitleaks.exe")))) {
@@ -169,7 +158,6 @@ if (-not $SkipModelPull) {
 Write-Step "Verifying tool versions and running pytest"
 Write-Host ("Python:    " + (& $VenvPython --version))
 if (Get-Command terraform -ErrorAction SilentlyContinue) { Write-Host ("Terraform: " + ((& terraform version | Select-Object -First 1))) }
-if (Get-Command trivy -ErrorAction SilentlyContinue)     { Write-Host ("Trivy:     " + ((& trivy --version | Select-Object -First 1))) }
 if (Get-Command gitleaks -ErrorAction SilentlyContinue)  { Write-Host ("Gitleaks:  " + (& gitleaks version)) }
 if (Get-Command ollama -ErrorAction SilentlyContinue)    { Write-Host ("Ollama:    " + (& ollama --version)) }
 

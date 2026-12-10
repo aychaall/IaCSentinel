@@ -185,17 +185,17 @@ def test_pipeline_scan_only_mode(tmp_path):
     audit_file = tmp_path / "audit.jsonl"
     finding = Finding(
         finding_id="f-1",
-        tool="trivy",
-        rule_id="AVD-AWS-0086",
+        tool="checkov",
+        rule_id="CKV_AWS_54",
         severity="HIGH",
         file="main.tf",
         line_range=(1, 3),
         resource_address="aws_s3_bucket.demo_bucket",
         title="S3 public access",
         evidence="Missing block",
-        scanner_version="0.76.2",
+        scanner_version="3.4.11",
     )
-    cfg = PipelineConfig(model_id="qwen2.5-coder:7b", scanner_tools=["trivy"])
+    cfg = PipelineConfig(model_id="qwen2.5-coder:7b", scanner_tools=["checkov"])
     with patch("iacguard.orchestration.pipeline.scan", return_value=[finding]):
         records = run_pipeline(
             path=str(tmp_path),

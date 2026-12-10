@@ -1,6 +1,6 @@
 # IaCGuard
 
-Intent-aware, governed multi-agent security remediation for Terraform (AWS). It scans Terraform code with Checkov and Trivy, validates proposed fixes against an `IntentContract` and deterministic patch gate, verifies changes in isolation, and writes a tamper-evident audit log and report.
+Intent-aware, governed multi-agent security remediation for Terraform (AWS). It scans Terraform code with Checkov, validates proposed fixes against an `IntentContract` and deterministic patch gate, verifies changes in isolation, and writes a tamper-evident audit log and report.
 
 ## Setup
 
@@ -52,7 +52,7 @@ iacguard verify-audit audit_log.jsonl
 Run the ground-truth benchmark:
 
 ```powershell
-iacguard benchmark --split held_out --tools trivy
+iacguard benchmark --split held_out --tools checkov
 ```
 
 ## Tests

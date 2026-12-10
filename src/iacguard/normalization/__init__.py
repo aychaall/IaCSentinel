@@ -1,3 +1,3 @@
-from .normalizer import deduplicate_findings, normalize_checkov, normalize_trivy
+from .normalizer import deduplicate_findings, normalize_checkov
 
-__all__ = ["normalize_checkov", "normalize_trivy", "deduplicate_findings"]
+__all__ = ["normalize_checkov", "deduplicate_findings"]

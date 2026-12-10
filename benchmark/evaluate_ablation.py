@@ -39,7 +39,7 @@ def build_manifests(model_id: str, benchmark_split: str = "fixtures") -> dict[st
         },
         "tool_manifest": {
             "terraform": bool(shutil.which("terraform")),
-            "trivy": bool(shutil.which("trivy")),
+            "checkov": bool(shutil.which("checkov")),
             "gitleaks": bool(shutil.which("gitleaks")),
         },
         "model_manifest": {
@@ -114,7 +114,7 @@ def run_ablation(
         t_start = time.perf_counter()
         cfg = PipelineConfig(
             model_id=model_id,
-            scanner_tools=["checkov", "trivy"],
+            scanner_tools=["checkov"],
             verification_enabled=verify_flag,
         )
         records: list[EvidenceRecord] = run_pipeline(
@@ -160,7 +160,7 @@ def evaluate_ground_truth(
     for case in selected:
         tf_file = case["file"]
         expected = {r.upper() for r in case.get("expected_avd_rules", [])}
-        findings = scan(tf_file, tools=tools or ["trivy"])
+        findings = scan(tf_file, tools=tools or ["checkov"])
         detected = set()
         for f in findings:
             rid = f.rule_id.upper()

@@ -5,13 +5,12 @@ scanner_ids:
   - "AVD-AWS-0079"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_db_instance"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-06.tf"
 safe_fixture: "fixtures/terraform/secure/R-06.tf"
 rationale: "Enabling storage_encrypted on aws_db_instance ensures RDS data at rest is encrypted."
-severity_source: "Checkov / Trivy HIGH"
+severity_source: "Checkov HIGH"
 applicability_conditions:
   - "aws_db_instance has storage_encrypted = false or omitted without inherited snapshot encryption."
 known_false_positives:

@@ -20,11 +20,11 @@ app = typer.Typer(name="iacguard", help="Intent-Aware, Governed Multi-Agent Terr
 def _load_config(config_path: str) -> tuple[PipelineConfig, dict]:
     p = Path(config_path)
     if not p.exists():
-        return PipelineConfig(model_id="qwen2.5-coder:7b", scanner_tools=["checkov", "trivy"]), {}
+        return PipelineConfig(model_id="qwen2.5-coder:7b", scanner_tools=["checkov"]), {}
     raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     cfg = PipelineConfig(
         model_id=raw.get("model_id", "qwen2.5-coder:7b"),
-        scanner_tools=raw.get("scanner_tools", ["checkov", "trivy"]),
+        scanner_tools=raw.get("scanner_tools", ["checkov"]),
         timeout_seconds=int(raw.get("timeout_seconds", 120)),
         max_revision_attempts=int(raw.get("max_revision_attempts", 2)),
         verification_enabled=bool(raw.get("verification_enabled", True)),
@@ -36,7 +36,7 @@ def _load_config(config_path: str) -> tuple[PipelineConfig, dict]:
 @app.command("scan")
 def cmd_scan(
     path: str = typer.Argument(..., help="Path to Terraform file or directory"),
-    tools: str = typer.Option("checkov,trivy", help="Comma-separated scanner tools"),
+    tools: str = typer.Option("checkov", help="Comma-separated scanner tools"),
     output: str | None = typer.Option(None, "--output", "-o", help="Optional JSON output path"),
 ) -> None:
     selected = [t.strip() for t in tools.split(",") if t.strip()]
@@ -143,7 +143,7 @@ def cmd_verify_audit(
 @app.command("benchmark")
 def cmd_benchmark(
     split: str = typer.Option("held_out", "--split", help="Dataset split: held_out, train_or_dev, or all"),
-    tools: str = typer.Option("trivy", "--tools", help="Comma-separated scanner tools"),
+    tools: str = typer.Option("checkov", "--tools", help="Comma-separated scanner tools"),
     output: str | None = typer.Option(None, "--output", "-o", help="Optional JSON output path"),
 ) -> None:
     from benchmark.evaluate_ablation import evaluate_ground_truth

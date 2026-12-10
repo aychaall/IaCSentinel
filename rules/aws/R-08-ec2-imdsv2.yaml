@@ -5,14 +5,13 @@ scanner_ids:
   - "AVD-AWS-0028"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_instance"
   - "aws_launch_template"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-08.tf"
 safe_fixture: "fixtures/terraform/secure/R-08.tf"
 rationale: "Enforcing IMDSv2 (http_tokens = \"required\") mitigates SSRF-based credential theft from EC2 instance metadata."
-severity_source: "Checkov / Trivy HIGH"
+severity_source: "Checkov HIGH"
 applicability_conditions:
   - "aws_instance lacks metadata_options with http_tokens = \"required\"."
 known_false_positives:

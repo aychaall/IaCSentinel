@@ -66,48 +66,6 @@ def normalize_checkov(
     return findings
 
 
-def normalize_trivy(
-    raw_json: dict[str, Any],
-    base_path: str,
-    scanner_version: str = "trivy",
-) -> list[Finding]:
-    findings: list[Finding] = []
-    results = raw_json.get("Results", []) if isinstance(raw_json, dict) else []
-    for res_block in results:
-        if not isinstance(res_block, dict):
-            continue
-        target = _rel_path(str(res_block.get("Target", "")), base_path)
-        misconfigs = res_block.get("Misconfigurations", []) or []
-        for idx, mc in enumerate(misconfigs):
-            if str(mc.get("Status", "FAIL")).upper() == "PASS":
-                continue
-            rule_id = str(mc.get("ID") or mc.get("AVDID") or "TRIVY_UNKNOWN")
-            cause = mc.get("CauseMetadata") or {}
-            start_line = int(cause.get("StartLine", 1) or 1)
-            end_line = int(cause.get("EndLine", start_line) or start_line)
-            resource = str(cause.get("Resource") or target or "unknown")
-            title = str(mc.get("Title") or mc.get("Message") or rule_id)
-            severity = str(mc.get("Severity") or "MEDIUM").upper()
-            message = str(mc.get("Message") or title)
-            evidence = f"Trivy {rule_id} on {resource} ({target}:{start_line}-{end_line}): {message}"
-
-            findings.append(
-                Finding(
-                    finding_id=f"trivy-{rule_id}-{resource}-{idx}",
-                    tool="trivy",
-                    rule_id=rule_id,
-                    severity=severity,
-                    file=target,
-                    line_range=(max(1, start_line), max(1, start_line, end_line)),
-                    resource_address=resource,
-                    title=title,
-                    evidence=evidence,
-                    scanner_version=scanner_version,
-                )
-            )
-    return findings
-
-
 def deduplicate_findings(findings: list[Finding]) -> list[Finding]:
     grouped: dict[tuple[str, str, str], Finding] = {}
     for f in findings:

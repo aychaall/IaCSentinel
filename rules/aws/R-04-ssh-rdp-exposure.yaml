@@ -6,7 +6,6 @@ scanner_ids:
   - "AVD-AWS-0107"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_security_group"
   - "aws_security_group_rule"
@@ -14,7 +13,7 @@ resource_types:
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-04.tf"
 safe_fixture: "fixtures/terraform/secure/R-04.tf"
 rationale: "Unrestricted ingress (0.0.0.0/0 or ::/0) on SSH (22) or RDP (3389) exposes management ports to the public internet."
-severity_source: "Checkov / Trivy CRITICAL"
+severity_source: "Checkov CRITICAL"
 applicability_conditions:
   - "Security group ingress allows 0.0.0.0/0 or ::/0 (or broad disallowed CIDRs) on port 22 or 3389."
 known_false_positives:

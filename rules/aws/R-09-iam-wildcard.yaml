@@ -7,7 +7,6 @@ scanner_ids:
   - "AVD-AWS-0057"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_iam_policy"
   - "aws_iam_role_policy"
@@ -15,7 +14,7 @@ resource_types:
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-09.tf"
 safe_fixture: "fixtures/terraform/secure/R-09.tf"
 rationale: "Overly permissive IAM wildcard actions or resources grant excessive privileges beyond least-privilege."
-severity_source: "Checkov / Trivy HIGH"
+severity_source: "Checkov HIGH"
 applicability_conditions:
   - "IAM policy statement uses wildcard Action (\"*\") or Resource (\"*\") where resource-level scoping is supported."
 known_false_positives:

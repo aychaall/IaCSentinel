@@ -5,13 +5,12 @@ scanner_ids:
   - "AVD-AWS-0065"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_kms_key"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-10.tf"
 safe_fixture: "fixtures/terraform/secure/R-10.tf"
 rationale: "Enabling automatic annual key rotation on eligible symmetric KMS CMKs limits key material exposure over time."
-severity_source: "Checkov / Trivy MEDIUM"
+severity_source: "Checkov MEDIUM"
 applicability_conditions:
   - "aws_kms_key is a symmetric AWS KMS key (customer_master_key_spec default SYMMETRIC_DEFAULT) with AWS_KMS origin and enable_key_rotation not true."
 known_false_positives:

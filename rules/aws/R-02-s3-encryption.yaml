@@ -8,14 +8,13 @@ scanner_ids:
   - "AVD-AWS-0132"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_s3_bucket"
   - "aws_s3_bucket_server_side_encryption_configuration"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-02.tf"
 safe_fixture: "fixtures/terraform/secure/R-02.tf"
 rationale: "Explicit S3 server-side encryption configuration ensures declared encryption algorithm (AES256 or aws:kms) and key policy compliance."
-severity_source: "Checkov / Trivy HIGH"
+severity_source: "Checkov HIGH"
 applicability_conditions:
   - "IntentContract requires explicit encryption or specific algorithm (e.g. aws:kms) on aws_s3_bucket."
   - "Absence of explicit Terraform block alone does not prove objects are unencrypted since S3 defaults to SSE-S3."

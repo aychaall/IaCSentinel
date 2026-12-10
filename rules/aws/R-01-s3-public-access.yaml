@@ -12,14 +12,13 @@ scanner_ids:
   - "AVD-AWS-0093"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_s3_bucket"
   - "aws_s3_bucket_public_access_block"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-01.tf"
 safe_fixture: "fixtures/terraform/secure/R-01.tf"
 rationale: "S3 buckets without public access block controls risk unintended public exposure of stored objects."
-severity_source: "Checkov / Trivy HIGH"
+severity_source: "Checkov HIGH"
 applicability_conditions:
   - "Resource is aws_s3_bucket without an associated aws_s3_bucket_public_access_block enabling all four block flags."
   - "IntentContract security_requirements.aws_s3_bucket.public_access.allowed is false."

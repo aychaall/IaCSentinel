@@ -2,7 +2,6 @@
 model_id: "qwen2.5-coder:7b"
 scanner_tools:
   - checkov
-  - trivy
 timeout_seconds: 120
 max_revision_attempts: 2
 verification_enabled: true

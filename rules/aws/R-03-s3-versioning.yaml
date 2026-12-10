@@ -5,14 +5,13 @@ scanner_ids:
   - "AVD-AWS-0090"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_s3_bucket"
   - "aws_s3_bucket_versioning"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-03.tf"
 safe_fixture: "fixtures/terraform/secure/R-03.tf"
 rationale: "S3 bucket versioning protects against accidental deletion or overwrite when required by recovery or compliance policy."
-severity_source: "Checkov / Trivy MEDIUM"
+severity_source: "Checkov MEDIUM"
 applicability_conditions:
   - "Treat as a recovery, resilience, or compliance requirement when IntentContract or policy requires versioning."
 known_false_positives:

@@ -6,14 +6,13 @@ scanner_ids:
   - "AVD-AWS-0131"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_ebs_volume"
   - "aws_ebs_snapshot"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-07.tf"
 safe_fixture: "fixtures/terraform/secure/R-07.tf"
 rationale: "Explicit encrypted = true on EBS volumes protects block storage at rest independently of regional account defaults."
-severity_source: "Checkov / Trivy HIGH"
+severity_source: "Checkov HIGH"
 applicability_conditions:
   - "aws_ebs_volume has encrypted = false or omitted when IntentContract requires explicit encryption."
 known_false_positives:

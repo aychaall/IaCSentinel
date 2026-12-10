@@ -5,13 +5,12 @@ scanner_ids:
   - "AVD-AWS-0180"
 tested_versions:
   checkov: "3.4.11"
-  trivy: "0.76.2"
 resource_types:
   - "aws_db_instance"
 vulnerable_fixture: "fixtures/terraform/vulnerable/R-05.tf"
 safe_fixture: "fixtures/terraform/secure/R-05.tf"
 rationale: "Setting publicly_accessible = true on an RDS instance is an exposure signal that may allow internet reachability depending on VPC/SG controls."
-severity_source: "Checkov / Trivy HIGH"
+severity_source: "Checkov HIGH"
 applicability_conditions:
   - "aws_db_instance has publicly_accessible = true."
 known_false_positives:
